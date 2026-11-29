@@ -36,6 +36,7 @@ export default function AdminDashboardPage() {
     | "REGISTRATIONS"
     | "SPONSOR_ENQUIRIES"
     | "ARENA_INVESTORS"
+    | "WEBSITE_LEADS"
     | "CSR_ADMIN"
     | "AUDIT_LOG"
   >("QUALIFICATION");
@@ -398,8 +399,9 @@ export default function AdminDashboardPage() {
             { id: "REGISTRATIONS", label: `4. BFI Registrations (${store.registrations.length})` },
             { id: "SPONSOR_ENQUIRIES", label: `5. Sponsor Enquiries (${store.sponsorEnquiries.length})` },
             { id: "ARENA_INVESTORS", label: `6. Arena Investors (${(store.arenaInvestorEnquiries || []).length})` },
-            { id: "CSR_ADMIN", label: "7. Verified CSR Ledger" },
-            { id: "AUDIT_LOG", label: `8. Audit Log (${store.auditLogs.length})` },
+            { id: "WEBSITE_LEADS", label: `7. Website Leads (${(store.websiteLeads || []).length})` },
+            { id: "CSR_ADMIN", label: "8. Verified CSR Ledger" },
+            { id: "AUDIT_LOG", label: `9. Audit Log (${store.auditLogs.length})` },
           ].map((t) => (
             <button
               key={t.id}
@@ -721,6 +723,45 @@ export default function AdminDashboardPage() {
                       {enq.designation ? ` · Role: ${enq.designation}` : ""}
                     </div>
                     {enq.message && <div className="text-white/90 pt-1">Notes: {enq.message}</div>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 7: WEBSITE LEADS */}
+        {activeTab === "WEBSITE_LEADS" && (
+          <div className="rounded-3xl bg-[#091220] border border-white/15 p-6 md:p-8 space-y-5">
+            <h2 className="font-titan-display font-bold text-2xl text-white">
+              Aurium Sports Website Leads ({(store.websiteLeads || []).length})
+            </h2>
+            {(store.websiteLeads || []).length === 0 ? (
+              <p className="text-xs text-[#BFC8D3]">
+                No general website leads submitted yet.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {(store.websiteLeads || []).map((lead) => (
+                  <div
+                    key={lead.id}
+                    className="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5 text-xs"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-titan-display font-bold text-base text-white">
+                        [{lead.id}] {lead.formName} ({lead.leadCategory})
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-[#C7F464]/15 text-[#C7F464] font-titan-mono text-[10px] font-bold">
+                        {lead.status} · {lead.createdAt}
+                      </span>
+                    </div>
+                    <div className="text-[#BFC8D3] space-y-0.5">
+                      {Object.entries(lead.fields || {}).map(([k, v]) => (
+                        <div key={k}>
+                          <span className="text-white/70 font-semibold">{k}:</span> {v}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>

@@ -6,36 +6,48 @@ import bfiCensusData from "@/data/bfis-census.json";
 import { BFIInstitution, RegionalHub } from "@/types/ecosystem";
 
 const STORE_FILE = path.join(process.cwd(), "data", "ecosystem-store.json");
+const TMP_STORE_FILE = "/tmp/ecosystem-store.json";
 
 export function getBfiCensus(): { bfis: BFIInstitution[]; regionalHubs: RegionalHub[] } {
   return bfiCensusData as { bfis: BFIInstitution[]; regionalHubs: RegionalHub[] };
 }
 
 export function readEcosystemStore(): EcosystemStore {
-  try {
-    if (fs.existsSync(STORE_FILE)) {
-      const raw = fs.readFileSync(STORE_FILE, "utf-8");
-      const parsed = JSON.parse(raw) as EcosystemStore;
-      if (!parsed.arenaInvestorEnquiries) {
-        parsed.arenaInvestorEnquiries = [];
+  for (const candidate of [TMP_STORE_FILE, STORE_FILE]) {
+    try {
+      if (fs.existsSync(candidate)) {
+        const raw = fs.readFileSync(candidate, "utf-8");
+        const parsed = JSON.parse(raw) as EcosystemStore;
+        if (!parsed.arenaInvestorEnquiries) {
+          parsed.arenaInvestorEnquiries = [];
+        }
+        if (!parsed.websiteLeads) {
+          parsed.websiteLeads = [];
+        }
+        return parsed;
       }
-      return parsed;
+    } catch (e) {
+      console.warn(`Unable to read ${candidate}:`, e);
     }
-  } catch (e) {
-    console.warn("Falling back to INITIAL_ECOSYSTEM_STORE:", e);
   }
   return structuredClone(INITIAL_ECOSYSTEM_STORE);
 }
 
 export function writeEcosystemStore(store: EcosystemStore): EcosystemStore {
+  const serialized = JSON.stringify(store, null, 2);
   try {
     const dir = path.dirname(STORE_FILE);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
-    fs.writeFileSync(STORE_FILE, JSON.stringify(store, null, 2), "utf-8");
-  } catch (e) {
-    console.warn("Unable to write store file (read-only fs fallback):", e);
+    fs.writeFileSync(STORE_FILE, serialized, "utf-8");
+    return store;
+  } catch {
+    try {
+      fs.writeFileSync(TMP_STORE_FILE, serialized, "utf-8");
+    } catch (e) {
+      console.warn("Unable to write store file:", e);
+    }
   }
   return store;
 }

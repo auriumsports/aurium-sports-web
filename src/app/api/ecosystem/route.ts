@@ -116,8 +116,14 @@ export async function POST(req: NextRequest) {
       });
 
       writeEcosystemStore(store);
-      void sendRegistrationAlertEmail(newReg);
-      return NextResponse.json({ ok: true, registration: newReg, emailNotified: true, store });
+      const emailStatus = await sendRegistrationAlertEmail(newReg);
+      return NextResponse.json({
+        ok: true,
+        registration: newReg,
+        emailNotified: emailStatus.sent,
+        emailError: emailStatus.error,
+        store,
+      });
     }
 
     if (action === "SUBMIT_SPONSOR_ENQUIRY") {
@@ -146,8 +152,14 @@ export async function POST(req: NextRequest) {
           }`,
       });
       writeEcosystemStore(store);
-      void sendSponsorEnquiryAlertEmail(enq);
-      return NextResponse.json({ ok: true, enquiry: enq, emailNotified: true, store });
+      const emailStatus = await sendSponsorEnquiryAlertEmail(enq);
+      return NextResponse.json({
+        ok: true,
+        enquiry: enq,
+        emailNotified: emailStatus.sent,
+        emailError: emailStatus.error,
+        store,
+      });
     }
 
     if (action === "SUBMIT_ARENA_INVESTOR_ENQUIRY") {
@@ -188,8 +200,14 @@ export async function POST(req: NextRequest) {
       });
 
       writeEcosystemStore(store);
-      void sendArenaInvestorEnquiryEmail(enq);
-      return NextResponse.json({ ok: true, enquiry: enq, emailNotified: true, store });
+      const emailStatus = await sendArenaInvestorEnquiryEmail(enq);
+      return NextResponse.json({
+        ok: true,
+        enquiry: enq,
+        emailNotified: emailStatus.sent,
+        emailError: emailStatus.error,
+        store,
+      });
     }
 
     if (action === "SUBMIT_WEBSITE_LEAD") {
@@ -238,13 +256,14 @@ export async function POST(req: NextRequest) {
       });
 
       writeEcosystemStore(store);
-      void sendWebsiteLeadEmail(lead);
+      const emailStatus = await sendWebsiteLeadEmail(lead);
       return NextResponse.json({
         ok: true,
         leadId: lead.id,
         leadCategory: lead.leadCategory,
         formId: lead.formId,
-        emailNotified: true,
+        emailNotified: emailStatus.sent,
+        emailError: emailStatus.error,
       });
     }
 
