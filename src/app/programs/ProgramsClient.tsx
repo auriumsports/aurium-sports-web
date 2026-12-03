@@ -6,8 +6,10 @@ import Image from 'next/image';
 import { services } from '@/data/services';
 import { useEnquiry } from '@/components/EnquiryContext';
 import { PlayerProgrammesShowcase } from '@/components/PlayerProgrammesShowcase';
+import { CohortFinder } from '@/components/CohortFinder';
 import { CoachingRemarksAndTestimonials } from '@/components/CoachingRemarksAndTestimonials';
 import { buttonClass } from '@/lib/ui';
+import { PitchLinesBackdrop } from '@/components/MotionPrimitives';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
 export function ProgramsClient() {
@@ -16,17 +18,30 @@ export function ProgramsClient() {
 
   return (
     <div className="flex flex-col w-full pb-24">
-      {/* Header */}
-      <section className="bg-ink text-chalk py-20 border-b border-white/10 grain relative">
+      {/* Editorial Photographic Hero */}
+      <section className="bg-ink text-chalk py-20 lg:py-24 border-b border-white/10 grain relative overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <Image
+            src="/images/curated/prog-youth-dev.webp"
+            alt="Aurium Sports youth players in structured football training"
+            fill
+            sizes="100vw"
+            priority
+            className="object-cover object-[50%_25%] opacity-35"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/60" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-ink/60" />
+          <PitchLinesBackdrop className="text-chalk" opacity={0.05} />
+        </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 border border-gold/30 text-gold font-mono text-[10px] font-bold uppercase tracking-widest mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 border border-gold/30 text-gold font-mono text-[10px] font-bold uppercase tracking-widest mb-4 backdrop-blur-sm">
               <Sparkles size={12} /> Ages 3 to 16 • Grassroots to International Elite
             </div>
             <h1 className="display text-5xl sm:text-7xl uppercase tracking-tight text-white">
               Our Training <span className="accent font-serif italic text-gold normal-case">Programmes.</span>
             </h1>
-            <p className="text-chalk/80 font-sans text-base max-w-2xl mt-4 leading-relaxed">
+            <p className="text-chalk/85 font-sans text-base max-w-2xl mt-4 leading-relaxed">
               Every programme at The Aurium Academy connects into a single long-term pathway—from <strong className="text-gold">Little Ballers (Ages 3–5)</strong> and <strong className="text-gold">Academy Prep (Ages 6–8)</strong> to our <strong className="text-gold">Invite-Only Elite Squads</strong> and international tournament tours across the <strong className="text-white">Dana Cup, Norway Cup, and Yangshuo Cup</strong>.
             </p>
           </div>
@@ -36,19 +51,22 @@ export function ProgramsClient() {
               onClick={() => openEnquiry('register', 'academy')}
               className={buttonClass('gold', '!py-4 !px-8 text-xs font-bold uppercase tracking-wider shadow-lg shadow-gold/20')}
             >
-              Book a Spot Now
+              Book a Trial <ArrowRight size={14} />
             </button>
             <Link
               href="/schedule"
-              className={buttonClass('outline-chalk', '!py-4 !px-6 text-xs font-bold uppercase tracking-wider')}
+              className={buttonClass('outline-chalk', '!py-4 !px-6 text-xs font-bold uppercase tracking-wider backdrop-blur-sm')}
             >
-              Grounds & Schedule →
+              Grounds &amp; Schedule →
             </Link>
           </div>
         </div>
       </section>
 
-      {/* 1. Age-Group & Specialist Player Programmes Showcase (Lahore Virgil / Legends Inspired UX) */}
+      {/* Interactive Cohort Finder & First Trial Guide */}
+      <CohortFinder />
+
+      {/* 1. Age-Group & Specialist Player Programmes Showcase */}
       <PlayerProgrammesShowcase showHeader={false} />
 
       {/* 2. Creative Coaching Directorate Remarks & Parent/Player Testimonials */}

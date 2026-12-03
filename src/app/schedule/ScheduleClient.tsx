@@ -1,17 +1,32 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { ScheduleLocationFinder } from '@/components/ScheduleLocationFinder';
-import { Calendar, MapPin, Sparkles, Phone, MessageCircle } from 'lucide-react';
+import { PitchLinesBackdrop } from '@/components/MotionPrimitives';
+import { Calendar, MessageCircle } from 'lucide-react';
 import { site } from '@/data/site';
 
 export function ScheduleClient() {
   return (
     <div className="flex flex-col w-full pb-24">
-      {/* Header */}
-      <section className="bg-ink text-chalk py-20 border-b border-white/10 grain relative">
+      {/* Editorial Photographic Hero */}
+      <section className="bg-ink text-chalk py-20 lg:py-24 border-b border-white/10 grain relative overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <Image
+            src="/images/curated/community-camp.webp"
+            alt="Aurium Sports youth training session during golden hour in Kathmandu"
+            fill
+            sizes="100vw"
+            priority
+            className="object-cover object-center opacity-35"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/55" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-ink/60" />
+          <PitchLinesBackdrop className="text-chalk" opacity={0.05} />
+        </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 text-gold border border-gold/30 text-xs font-mono font-bold uppercase tracking-wider mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 text-gold border border-gold/30 text-xs font-mono font-bold uppercase tracking-wider mb-3 backdrop-blur-sm">
             <Calendar size={14} /> Weekly Cohort Timings
           </div>
           <h1 className="display text-4xl sm:text-6xl lg:text-7xl uppercase text-white mt-2">
@@ -20,7 +35,7 @@ export function ScheduleClient() {
               Ground Locations.
             </span>
           </h1>
-          <p className="text-chalk/80 font-sans text-base max-w-2xl mt-4 leading-relaxed">
+          <p className="text-chalk/85 font-sans text-base max-w-2xl mt-4 leading-relaxed">
             Choose a training ground and time slot that fits your child&apos;s routine. We operate across 5 dedicated locations in Kathmandu, Lalitpur, and Bhaktapur with morning, evening, and weekend cohorts.
           </p>
         </div>

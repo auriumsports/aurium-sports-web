@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import type { Metadata } from 'next';
 import { site, team, milestones, sdgs } from '@/data/site';
 import { getBreadcrumbSchema, getWebPageSchema } from '@/lib/schema';
@@ -83,14 +84,29 @@ export default function AboutPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(directorSchema) }}
       />
-      {/* Header */}
-      <section className="bg-ink text-chalk py-20 border-b border-white/10 grain relative">
+      {/* Editorial Photographic Hero */}
+      <section className="bg-ink text-chalk py-20 lg:py-24 border-b border-white/10 grain relative overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <Image
+            src="/images/curated/philosophy-huddle.webp"
+            alt="Aurium Sports youth players standing arm-in-arm in a team huddle"
+            fill
+            sizes="100vw"
+            priority
+            className="object-cover object-center opacity-35"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/55" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-ink/60" />
+        </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <span className="eyebrow text-gold">Our Story & Leadership</span>
+          <span className="eyebrow text-gold">Our Story &amp; Leadership</span>
           <h1 className="display text-5xl sm:text-7xl uppercase tracking-tight text-white mt-2">
-            Building Nepal’s Sports Ecosystem.
+            Building Nepal’s{' '}
+            <span className="accent font-serif italic text-gold normal-case block sm:inline">
+              Sports Ecosystem.
+            </span>
           </h1>
-          <p className="text-chalk/80 font-sans text-base max-w-2xl mt-4 leading-relaxed">
+          <p className="text-chalk/85 font-sans text-base max-w-2xl mt-4 leading-relaxed">
             Nepal has exceptional raw sporting talent. What has been missing is a structured, long-term ecosystem where young athletes can grow physically, emotionally, and competitively.
           </p>
         </div>

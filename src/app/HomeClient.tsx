@@ -432,6 +432,99 @@ export function HomeClient({ faqs }: { faqs: FAQItem[] }) {
               </div>
             ))}
           </div>
+
+          {/* 4-Stakeholder Quick Gateway Strip */}
+          <div className="mt-14 pt-12 border-t border-ink/10 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-gold-deep font-bold">
+                Choose Your Pathway With Aurium
+              </span>
+              <span className="text-xs text-muted font-sans">
+                Direct entry points for families, schools, investors &amp; partners
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <Link
+                href="/programs#cohort-finder"
+                className="group p-6 rounded-2xl bg-chalk border border-ink/10 hover:border-ink transition-all flex flex-col justify-between gap-4"
+              >
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-gold-deep font-bold">
+                    01 • Parents &amp; Players
+                  </span>
+                  <h3 className="display text-2xl uppercase text-ink mt-1 group-hover:text-gold-deep transition-colors">
+                    Find Your Cohort
+                  </h3>
+                  <p className="text-xs text-muted font-sans mt-1.5 leading-relaxed">
+                    Match your child&apos;s age (3–16) and nearest Kathmandu hub in seconds.
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
+                  Match &amp; Book Trial <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
+                </span>
+              </Link>
+
+              <Link
+                href="/services/school-programs"
+                className="group p-6 rounded-2xl bg-chalk border border-ink/10 hover:border-ink transition-all flex flex-col justify-between gap-4"
+              >
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-gold-deep font-bold">
+                    02 • Schools &amp; Principals
+                  </span>
+                  <h3 className="display text-2xl uppercase text-ink mt-1 group-hover:text-gold-deep transition-colors">
+                    School Sports-Ed
+                  </h3>
+                  <p className="text-xs text-muted font-sans mt-1.5 leading-relaxed">
+                    Turnkey ECA coaching, safeguarding standards &amp; inter-school tournaments.
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
+                  Explore School ECA <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
+                </span>
+              </Link>
+
+              <Link
+                href="/aurium-arena"
+                className="group p-6 rounded-2xl bg-ink text-chalk border border-ink hover:border-gold transition-all flex flex-col justify-between gap-4"
+              >
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-gold font-bold">
+                    03 • Investors &amp; Developers
+                  </span>
+                  <h3 className="display text-2xl uppercase text-white mt-1 group-hover:text-gold transition-colors">
+                    Aurium Arena
+                  </h3>
+                  <p className="text-xs text-chalk/75 font-sans mt-1.5 leading-relaxed">
+                    7v7 commercial turf, grandstands &amp; elevated viewing deck in Pasikot.
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold">
+                  View Infrastructure <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
+                </span>
+              </Link>
+
+              <Link
+                href="/partners"
+                className="group p-6 rounded-2xl bg-chalk border border-ink/10 hover:border-ink transition-all flex flex-col justify-between gap-4"
+              >
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-gold-deep font-bold">
+                    04 • Sponsors &amp; CSR
+                  </span>
+                  <h3 className="display text-2xl uppercase text-ink mt-1 group-hover:text-gold-deep transition-colors">
+                    Partner With Us
+                  </h3>
+                  <p className="text-xs text-muted font-sans mt-1.5 leading-relaxed">
+                    Co-fund youth tournaments, girls&apos; football &amp; mental health impact.
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
+                  Explore Partnerships <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
+                </span>
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 

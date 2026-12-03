@@ -38,6 +38,7 @@ import {
   resetFormStartSession,
 } from '@/lib/analytics';
 import { site } from '@/data/site';
+import { ArenaZonesExplorer } from '@/components/ArenaZonesExplorer';
 
 const ARENA_FORM_META: FormMeta = {
   formId: 'arena_investment_form',
@@ -216,90 +217,124 @@ export default function AuriumArenaClient() {
       {/* =========================================================================
           SECTION 1: HERO — AURIUM ARENA
           ========================================================================= */}
-      <section className="relative pt-24 pb-20 md:pt-32 md:pb-24 overflow-hidden border-b border-white/10 grain">
+      <section className="relative pt-20 pb-20 md:pt-24 md:pb-24 overflow-hidden border-b border-white/10 grain">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(251,193,8,0.14),transparent_50%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.07),transparent_45%)] pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="flex flex-wrap items-center gap-2.5 mb-6">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl sm:rounded-full bg-gold/15 border border-gold/30 text-gold text-[11px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest font-mono max-w-full leading-snug">
-              <Sparkles size={13} className="shrink-0" />
-              <span>Commercial Sports Infrastructure • Pasikot, Budhanilkantha, Kathmandu</span>
-            </span>
-            <span className="px-3 py-1.5 rounded-2xl sm:rounded-full bg-white/10 border border-white/15 text-chalk/85 font-mono text-[11px] uppercase tracking-wider max-w-full leading-snug">
-              7v7 Turf • ~260 Spectator Seats • Elevated Restaurant
-            </span>
-          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-7">
+              <div className="flex flex-wrap items-center gap-2.5 mb-5">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl sm:rounded-full bg-gold/15 border border-gold/30 text-gold text-[11px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest font-mono max-w-full leading-snug">
+                  <Sparkles size={13} className="shrink-0" />
+                  <span>Commercial Sports Infrastructure • Pasikot, Kathmandu</span>
+                </span>
+                <span className="px-3 py-1.5 rounded-2xl sm:rounded-full bg-white/10 border border-white/15 text-chalk/85 font-mono text-[11px] uppercase tracking-wider max-w-full leading-snug">
+                  7v7 Turf • ~260 Seats • Elevated Restaurant
+                </span>
+              </div>
 
-          <h1 className="display text-3xl sm:text-5xl lg:text-6xl uppercase text-white max-w-5xl mb-6">
-            Aurium Arena —{' '}
-            <span className="text-gold">
-              Building the Future of Commercial Football and Futsal Infrastructure
-            </span>{' '}
-            in Nepal
-          </h1>
+              <h1 className="display text-4xl sm:text-5xl lg:text-6xl uppercase text-white mb-6">
+                Aurium Arena —{' '}
+                <span className="text-gold">
+                  Commercial Football &amp; Futsal Infrastructure
+                </span>{' '}
+                in Nepal
+              </h1>
 
-          <p className="text-base sm:text-lg md:text-xl text-chalk/85 max-w-3xl leading-relaxed font-sans mb-6">
-            <strong className="text-white">Aurium Arena</strong> is a commercial
-            sports and hospitality venue development project in{' '}
-            <strong className="text-gold">
-              Pasikot, Budhanilkantha, Kathmandu, Nepal
-            </strong>
-            . Designed on a <strong className="text-white">22,352 sq.ft.</strong>{' '}
-            site, it unites a commercial{' '}
-            <strong className="text-white">
-              130 ft × 95 ft (7v7) artificial turf football and futsal arena
-            </strong>
-            , <strong className="text-white">~260 public spectator seats</strong>{' '}
-            across two 3-tier grandstands, an{' '}
-            <strong className="text-white">
-              elevated (+4.5 ft) glass-fronted restaurant and viewing deck
-            </strong>
-            , and roof-mounted LED floodlighting with 6-camera broadcast
-            pre-wiring.
-          </p>
+              <p className="text-base sm:text-lg text-chalk/85 max-w-2xl leading-relaxed font-sans mb-6">
+                <strong className="text-white">Aurium Arena</strong> is a commercial
+                sports and hospitality venue development project in{' '}
+                <strong className="text-gold">
+                  Pasikot, Budhanilkantha, Kathmandu, Nepal
+                </strong>
+                . Designed on a <strong className="text-white">22,352 sq.ft.</strong>{' '}
+                site, it unites a commercial{' '}
+                <strong className="text-white">
+                  130 ft × 95 ft (7v7) artificial turf arena
+                </strong>
+                , <strong className="text-white">~260 spectator seats</strong>{' '}
+                across two 3-tier grandstands, an{' '}
+                <strong className="text-white">
+                  elevated (+4.5 ft) glass-fronted restaurant &amp; viewing deck
+                </strong>
+                , and roof-mounted LED floodlighting with 6-camera broadcast
+                pre-wiring.
+              </p>
 
-          <p className="text-xs sm:text-sm text-chalk/70 max-w-3xl font-sans mb-10 border-l-2 border-gold pl-4">
-            Developed by <strong className="text-white">Aurium Sports</strong> (
-            <em>{site.legalName}</em>), Aurium Arena connects physical venue
-            infrastructure directly with an active operating ecosystem of youth
-            football academies, school sports partnerships, corporate leagues,
-            and tournaments.
-          </p>
+              <p className="text-xs sm:text-sm text-chalk/70 max-w-2xl font-sans mb-8 border-l-2 border-gold pl-4">
+                Developed by <strong className="text-white">Aurium Sports</strong> (
+                <em>{site.legalName}</em>), Aurium Arena connects physical venue
+                infrastructure directly with an active operating ecosystem of youth
+                football academies, school sports partnerships, corporate leagues,
+                and tournaments.
+              </p>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <a
-              href="#invest-form"
-              onClick={() =>
-                trackCtaClick({
-                  ctaText: 'Investment Enquiry',
-                  ctaType: 'arena_investment_cta',
-                  ctaLocation: 'aurium_arena_hero',
-                  destinationUrl: '#invest-form',
-                })
-              }
-              className="inline-flex items-center gap-2 px-7 py-4 rounded-full bg-gold text-ink font-bold text-xs uppercase tracking-widest hover:bg-chalk transition-all shadow-lg"
-            >
-              Investment Enquiry <ArrowRight size={15} />
-            </a>
-            <a
-              href="#partnership-tracks"
-              onClick={() =>
-                trackCtaClick({
-                  ctaText: 'Strategic Partnership Enquiry',
-                  ctaType: 'arena_partnership_cta',
-                  ctaLocation: 'aurium_arena_hero',
-                  destinationUrl: '#partnership-tracks',
-                })
-              }
-              className="inline-flex items-center gap-2 px-7 py-4 rounded-full bg-white/10 border border-white/25 text-white font-bold text-xs uppercase tracking-widest hover:border-gold hover:text-gold transition-all"
-            >
-              Strategic Partnership Enquiry
-            </a>
-            <a
-              href="#project-infrastructure"
-              className="inline-flex items-center gap-2 px-6 py-4 rounded-full border border-white/15 text-chalk/80 font-bold text-xs uppercase tracking-widest hover:text-white transition-all"
-            >
-              Explore the Project →
-            </a>
+              <div className="flex flex-wrap items-center gap-3.5">
+                <a
+                  href="#invest-form"
+                  onClick={() =>
+                    trackCtaClick({
+                      ctaText: 'Request Confidential Concept Dossier',
+                      ctaType: 'arena_investment_cta',
+                      ctaLocation: 'aurium_arena_hero',
+                      destinationUrl: '#invest-form',
+                    })
+                  }
+                  className="inline-flex items-center gap-2 px-7 py-4 rounded-full bg-gold text-ink font-bold text-xs uppercase tracking-widest hover:bg-chalk transition-all shadow-lg"
+                >
+                  Request Concept Dossier <ArrowRight size={15} />
+                </a>
+                <a
+                  href="#partnership-tracks"
+                  onClick={() =>
+                    trackCtaClick({
+                      ctaText: 'Strategic Partnership Enquiry',
+                      ctaType: 'arena_partnership_cta',
+                      ctaLocation: 'aurium_arena_hero',
+                      destinationUrl: '#partnership-tracks',
+                    })
+                  }
+                  className="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-white/10 border border-white/25 text-white font-bold text-xs uppercase tracking-widest hover:border-gold hover:text-gold transition-all"
+                >
+                  Partnership Tracks
+                </a>
+                <a
+                  href="#arena-zones"
+                  className="inline-flex items-center gap-2 px-5 py-4 rounded-full border border-white/15 text-chalk/80 font-bold text-xs uppercase tracking-widest hover:text-white transition-all"
+                >
+                  Explore Zones →
+                </a>
+              </div>
+            </div>
+
+            {/* Right: Architectural Masterplan Visual Above The Fold */}
+            <div className="lg:col-span-5">
+              <div className="relative rounded-3xl overflow-hidden border border-white/15 bg-ink-2 shadow-2xl">
+                <div className="relative aspect-[4/3] w-full">
+                  <Image
+                    src="/images/arena/aurium-arena-7v7-turf-masterplan-pasikot-kathmandu.png"
+                    alt="Aurium Arena 7v7 artificial turf commercial football and futsal venue masterplan in Pasikot, Kathmandu"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    priority
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-transparent to-transparent" />
+                </div>
+                <div className="p-5 flex items-center justify-between gap-4 border-t border-white/10 bg-ink-2/95">
+                  <div>
+                    <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-gold font-bold block">
+                      Approved Site Concept • Pasikot
+                    </span>
+                    <span className="display text-xl uppercase text-white">
+                      22,352 sq.ft. Integrated Sports Complex
+                    </span>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-gold/15 border border-gold/30 text-gold font-mono text-[10px] font-bold uppercase shrink-0">
+                    7v7 Pitch
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Verified Scope Key Metric Strip */}
@@ -337,6 +372,9 @@ export default function AuriumArenaClient() {
           </div>
         </div>
       </section>
+
+      {/* Interactive Architectural Walkthrough */}
+      <ArenaZonesExplorer />
 
       {/* =========================================================================
           SECTION 2 & 6: THE OPPORTUNITY IN COMMERCIAL SPORTS INFRASTRUCTURE IN NEPAL
