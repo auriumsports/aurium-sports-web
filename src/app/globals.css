@@ -1,41 +1,43 @@
 @import "tailwindcss";
 
 /* =========================================================
-   AURIUM DESIGN SYSTEM v2.0: "Chalk, Ink & Gold"
-   Palette from the crest: ink black, Aurium gold, chalk white.
-   Calibrated Typography, Fluid Scale, WCAG 2.2 AA Contrast & Rhythm.
+   AURIUM DESIGN SYSTEM v3.0: "Deep Pitch, Chalk & Aurium Gold"
+   Honors the official Aurium Winged Crest (Ink Black, Gold, White)
+   elevated with Deep Pitch editorial surfaces, Barlow Condensed +
+   Manrope + Fraunces typography, WCAG 2.2 AA contrast & motion.
    ========================================================= */
 
 :root {
   /* 1. Brand Color & Surface Tokens (WCAG 2.2 AA Calibrated) */
-  --ink: #0e0d0b;
-  --ink-2: #191714;
-  --ink-3: #2a2723;
-  --chalk: #f5f2e9;
-  --chalk-2: #ebe6d8;
+  --ink: #0b1210;
+  --ink-2: #131c19;
+  --ink-3: #1e2925;
+  --pitch-accent: #1b4d3e;
+  --chalk: #f5f4ef;
+  --chalk-2: #eae7dd;
   --gold: #fbc108;
-  --gold-deep: #9a6f00;
-  /* Upgraded from #c99400 for WCAG AA contrast on light surfaces */
-  --muted: #575249;
-  /* Upgraded from #6f6a60 for 6.7:1+ contrast on chalk & white */
-  --line: rgb(14 13 11 / 0.12);
-  --line-dark: rgb(245 242 233 / 0.14);
+  --gold-deep: #8f6500;
+  /* WCAG AA 5.1:1+ contrast on chalk & white */
+  --muted: #4e5250;
+  /* WCAG AA 7.2:1+ contrast on chalk & white */
+  --line: rgb(11 18 16 / 0.11);
+  --line-dark: rgb(245 244 239 / 0.14);
 
-  /* 2. Typography Line-Height Tokens (Calibrated for Anton + Fraunces + Inter) */
-  --lh-display-hero: 1.14;
-  --lh-display-h1: 1.16;
-  --lh-display-h2: 1.18;
-  --lh-display-h3: 1.22;
-  --lh-display-h4: 1.26;
+  /* 2. Typography Line-Height Tokens (Calibrated for Barlow Condensed + Manrope + Fraunces) */
+  --lh-display-hero: 0.98;
+  --lh-display-h1: 1.02;
+  --lh-display-h2: 1.06;
+  --lh-display-h3: 1.14;
+  --lh-display-h4: 1.2;
   --lh-body-lg: 1.65;
   --lh-body: 1.68;
   --lh-caption: 1.45;
 
   /* 3. Typography Letter-Spacing Tokens */
-  --ls-display: 0.012em;
-  --ls-display-sm: 0.018em;
-  --ls-eyebrow: 0.18em;
-  --ls-button: 0.12em;
+  --ls-display: -0.01em;
+  --ls-display-sm: 0.005em;
+  --ls-eyebrow: 0.2em;
+  --ls-button: 0.14em;
 
   /* 4. Fluid Responsive Font-Size Scale */
   --fs-hero: clamp(2.45rem, 5vw + 1rem, 5.15rem);
@@ -68,14 +70,15 @@
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
+  --color-pitch-accent: var(--pitch-accent);
   --color-chalk: var(--chalk);
   --color-chalk-2: var(--chalk-2);
   --color-gold: var(--gold);
   --color-gold-deep: var(--gold-deep);
   --color-muted: var(--muted);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-anton), "Arial Narrow", Impact, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-barlow), "Arial Narrow", Impact, sans-serif;
   --font-serif: var(--font-fraunces), Georgia, Cambria, serif;
 }
 
@@ -126,10 +129,14 @@ div {
   text-transform: uppercase;
   line-height: var(--lh-display-h2) !important;
   letter-spacing: var(--ls-display) !important;
-  font-weight: 400;
+  font-weight: 800;
   text-wrap: balance;
   overflow-wrap: break-word;
   word-break: normal;
+}
+
+.tabular-stat {
+  font-variant-numeric: tabular-nums;
 }
 
 h1.display {

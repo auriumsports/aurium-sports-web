@@ -42,7 +42,7 @@ export const services: Service[] = [
     tagline: "Where the journey begins.",
     summary:
       "Structured, year-round training for boys and girls aged 3–16 across Little Ballers (Ages 3–5), Academy Prep (Ages 6–8), Foundation (Ages 9–12), Youth Development (Ages 13–16), Goalkeeper, Girls Development, and our Invite-Only Elite Squad.",
-    image: "/images/academy.jpg",
+    image: "/images/curated/philosophy-huddle.webp",
     imageAlt:
       "Youth football players training with certified coaches at The Aurium Academy in Kathmandu, Nepal",
     seoTitle:
@@ -87,7 +87,7 @@ export const services: Service[] = [
     tagline: "Every school, a talent hub.",
     summary:
       "We plug a complete sports department into your school: certified trainers, a structured curriculum, equipment, report cards for every student and pathways into competitive sport. Choose ECA, after-school or the full Grassroots School Program.",
-    image: "/images/school.jpg",
+    image: "/images/curated/community-match.webp",
     imageAlt:
       "School students participating in Aurium SportsEd grassroots football and physical education program in Kathmandu",
     seoTitle:
@@ -124,7 +124,7 @@ export const services: Service[] = [
     tagline: "Make every break count.",
     summary:
       "Short, high-energy camps timed around Nepal's school holidays. Daily coaching, games, a Mental Health Day, and a certificate at the end. Open to Aurium players and newcomers alike.",
-    image: "/images/camp.jpg",
+    image: "/images/curated/community-camp.webp",
     imageAlt:
       "Children practicing football ball-control drills during an Aurium Sports holiday training camp in Kathmandu",
     seoTitle:
@@ -162,7 +162,7 @@ export const services: Service[] = [
     tagline: "Talent is universal. Opportunity is not.",
     summary:
       "We take Nepali players to the world's premier youth tournaments and bring international match experience home—including the Dana Cup (Denmark), Norway Cup (Norway), Yangshuo Cup (China), Gothia Cup (Sweden), and regional Asian invitational cups.",
-    image: "/images/stadium-night.jpg",
+    image: "/images/curated/intl-banner.webp",
     imageAlt:
       "Nepali youth football squad competing under stadium floodlights at an international youth tournament",
     seoTitle:
@@ -201,7 +201,7 @@ export const services: Service[] = [
     tagline: "Meaningful matches, run properly.",
     summary:
       "We organise and manage competitions for schools, colleges and companies: fixtures, referees, live stats, awards and media. Home of the Aurium Mini League (three editions and counting) and the Aurium International Cup.",
-    image: "/images/tournament.jpg",
+    image: "/images/curated/intl-awards.webp",
     imageAlt:
       "Youth football teams competing in the Aurium Mini League tournament in Kathmandu Valley, Nepal",
     seoTitle:
@@ -238,7 +238,7 @@ export const services: Service[] = [
     tagline: "Stronger minds. Stronger players.",
     summary:
       "Our signature model uses sport as a tool for emotional wellbeing in children, youth and adults. It is woven into every Aurium program and offered as standalone workshops for schools, parents and organisations. 500+ students and their parents influenced so far.",
-    image: "/images/wellbeing.jpg",
+    image: "/images/curated/mental-health-bond.webp",
     imageAlt:
       "Aurium Sports coach leading a mindfulness and mental wellbeing circle with youth footballers in Kathmandu",
     seoTitle:
@@ -274,7 +274,7 @@ export const services: Service[] = [
     tagline: "Seen. Measured. Given a pathway.",
     summary:
       "Open trials and scouting days to identify players with elite potential, followed by data-backed player portfolios, scholarship opportunities for underprivileged athletes, and introductions to clubs, academies and international programs.",
-    image: "/images/player-portrait.jpg",
+    image: "/images/curated/coaching-methodology.webp",
     imageAlt:
       "Young Nepali footballer evaluated during an Aurium Sports talent scouting and NextSportz performance assessment",
     seoTitle:

@@ -37,13 +37,17 @@ export function Navigation() {
     return null;
   }
 
+  const isHome = pathname === '/';
+  const isTransparent = isHome && !scrolled && !mobileOpen;
+
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled
-          ? 'bg-ink/95 backdrop-blur-md py-3 shadow-xl border-b border-white/10'
-          : 'bg-ink/95 backdrop-blur-md py-4 border-b border-white/10'
-          }`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          isTransparent
+            ? 'bg-gradient-to-b from-ink/80 via-ink/35 to-transparent py-5 border-b border-transparent'
+            : 'bg-ink/95 backdrop-blur-xl py-3.5 shadow-2xl border-b border-white/10'
+        }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
 
@@ -198,26 +202,29 @@ export function Navigation() {
             <button
               onClick={() => {
                 trackCtaClick({
-                  ctaText: 'Book a Spot',
+                  ctaText: 'Book a Trial',
                   ctaType: 'academy_enrollment_cta',
                   ctaLocation: 'header_navbar',
                   destinationUrl: '#enquiry-modal',
                 });
-                openEnquiry('register');
+                openEnquiry('register', 'academy');
               }}
-              className={buttonClass('gold', '!py-2.5 !px-5 text-xs shadow-md')}
+              className="group inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-gold hover:bg-chalk text-ink text-xs font-bold uppercase tracking-[0.14em] transition-all duration-300 shadow-lg shadow-gold/20 active:scale-[0.97]"
             >
-              Book a Spot
+              <span>Book a Trial</span>
+              <span className="w-7 h-7 rounded-full bg-ink text-gold flex items-center justify-center transition-transform duration-300 group-hover:translate-x-0.5">
+                <ArrowRight size={14} />
+              </span>
             </button>
           </div>
 
           {/* Mobile menu trigger */}
           <div className="flex items-center gap-1.5 sm:gap-2 lg:hidden shrink-0">
             <button
-              onClick={() => openEnquiry('register')}
-              className="sm:hidden px-3 py-1.5 bg-gold text-ink text-[10px] font-bold uppercase tracking-wider rounded-full whitespace-nowrap shadow-sm"
+              onClick={() => openEnquiry('register', 'academy')}
+              className="sm:hidden px-3.5 py-1.5 bg-gold text-ink text-[10px] font-bold uppercase tracking-wider rounded-full whitespace-nowrap shadow-sm"
             >
-              Book a Spot
+              Book Trial
             </button>
             <button
               onClick={() => setMobileOpen(!mobileOpen)}

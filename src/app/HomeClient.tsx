@@ -1,26 +1,171 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { site, stats, journey, bust, weeklyPlan } from '@/data/site';
-import { services } from '@/data/services';
+import { site, stats, bust, weeklyPlan } from '@/data/site';
 import { useEnquiry } from '@/components/EnquiryContext';
-import { SocialMediaShowcase } from '@/components/SocialMediaShowcase';
 import { PlayerProgrammesShowcase } from '@/components/PlayerProgrammesShowcase';
 import { CoachingRemarksAndTestimonials } from '@/components/CoachingRemarksAndTestimonials';
+import {
+  Reveal,
+  CountUpStat,
+  PitchLinesBackdrop,
+} from '@/components/MotionPrimitives';
 import { buttonClass } from '@/lib/ui';
 import {
   trackCtaClick,
   trackWhatsAppClick,
   trackFaqExpand,
 } from '@/lib/analytics';
-import { ArrowRight, MessageCircle, ChevronDown, HelpCircle, Sparkles, BarChart3, ShieldCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  MessageCircle,
+  ChevronDown,
+  HelpCircle,
+  Globe2,
+  ShieldCheck,
+  HeartHandshake,
+  MapPin,
+  Calendar,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+} from 'lucide-react';
 import type { FAQItem } from '@/lib/schema';
+
+const PHILOSOPHY_PILLARS = [
+  {
+    num: '01',
+    title: 'Age-Appropriate Football Development',
+    text: 'Structured ball mastery, decision-making, and game intelligence tailored to every stage from Ages 3 to 16.',
+  },
+  {
+    num: '02',
+    title: 'Confidence & Self-Discipline',
+    text: 'Young players learn to handle mistakes, stay composed under pressure, and show up consistently for their teammates.',
+  },
+  {
+    num: '03',
+    title: 'Teamwork & Belonging',
+    text: 'Every pitch is a safe, inclusive environment where friendships are formed across schools, ages, and backgrounds.',
+  },
+  {
+    num: '04',
+    title: 'Physical & Emotional Wellbeing',
+    text: 'Balanced athletic conditioning paired with mindful breathing and post-session reflection to develop the whole person.',
+  },
+];
+
+const SESSION_PHASES = [
+  {
+    num: '01',
+    phase: 'Arrival',
+    summary: 'Coach welcome, wellbeing check-in, and setting clear session intentions.',
+  },
+  {
+    num: '02',
+    phase: 'Activation',
+    summary: 'Mindful breathing (B.U.S.T.), ball-familiarity touches, and neural readiness.',
+  },
+  {
+    num: '03',
+    phase: 'Warm Up',
+    summary: 'Dynamic mobility, agility mechanics, and injury-prevention movement patterns.',
+  },
+  {
+    num: '04',
+    phase: 'Technical-Tactical',
+    summary: 'Focused 1v1 mastery, passing combinations, scanning, and positional cues.',
+  },
+  {
+    num: '05',
+    phase: 'Game',
+    summary: 'Conditioned small-sided and match scenarios applying concepts under live pressure.',
+  },
+  {
+    num: '06',
+    phase: 'Cooldown',
+    summary: 'Guided stretching, hydration, and a team reflection circle on effort and sportsmanship.',
+  },
+];
+
+const INTERNATIONAL_MOMENTS = [
+  {
+    src: '/images/curated/intl-banner.webp',
+    alt: 'Aurium Sports youth delegation holding the official Aurium Sports banner at the Dana Cup in Denmark',
+    tag: 'Denmark • Dana Cup 2025',
+    title: 'Representing Nepal on European Soil',
+    caption:
+      'Aurium Sports youth delegations travelling together, carrying Nepali pride and competing against international academies.',
+  },
+  {
+    src: '/images/curated/intl-ceremony.webp',
+    alt: 'Nepali youth players celebrating at the Dana Cup stadium opening ceremony in traditional attire',
+    tag: 'Cultural Exchange',
+    title: 'Opening Ceremony & Global Community',
+    caption:
+      'Beyond 90 minutes on the pitch — players share Nepali heritage and build lasting friendships with squads from over 40 nations.',
+  },
+  {
+    src: '/images/curated/intl-flag.webp',
+    alt: 'Young Nepali footballers proudly holding the national flag of Nepal during international tournament travel',
+    tag: 'National Pride',
+    title: 'Carrying the Flag Abroad',
+    caption:
+      'International tours build independence, teamwork, and perspective that stay with young athletes for life.',
+  },
+  {
+    src: '/images/curated/intl-awards.webp',
+    alt: 'Aurium Sports players receiving tournament medals and recognition at the Dana Cup awards presentation',
+    tag: 'Competitive Growth',
+    title: 'Earned Through Preparation',
+    caption:
+      'In July 2025, the Aurium x Rato Bangala U14 Girls squad reached the European Quarter-Finals at the Dana Cup.',
+  },
+];
+
+const COMMUNITY_GALLERY = [
+  {
+    src: '/images/curated/community-camp.webp',
+    alt: 'Youth players training during golden hour at an Aurium Sports holiday football camp in Kathmandu',
+    label: 'Kathmandu Camps',
+    title: 'Holiday Training & Skill Camps',
+    span: 'md:col-span-7 md:row-span-2',
+    aspect: 'aspect-[16/10] md:aspect-auto md:h-full',
+  },
+  {
+    src: '/images/curated/coaching-gk-highclaim.webp',
+    alt: 'Youth goalkeeper leaping high to claim an aerial football in front of goal',
+    label: 'Goalkeeper Lab',
+    title: 'Aerial Command & Shot-Stopping',
+    span: 'md:col-span-5',
+    aspect: 'aspect-[16/10]',
+  },
+  {
+    src: '/images/curated/community-cross-culture.webp',
+    alt: 'Aurium Sports girls squad posing together with European opponents after an international match',
+    label: 'Global Friendship',
+    title: 'Respect Across Borders',
+    span: 'md:col-span-5',
+    aspect: 'aspect-[16/10]',
+  },
+  {
+    src: '/images/curated/community-match.webp',
+    alt: 'Young footballers competing in an organised school football match in Kathmandu Valley',
+    label: 'School Partnerships',
+    title: 'Aurium Sports-Ed & Inter-School Play',
+    span: 'md:col-span-12',
+    aspect: 'aspect-[16/9] md:aspect-[21/8]',
+  },
+];
 
 export function HomeClient({ faqs }: { faqs: FAQItem[] }) {
   const { openEnquiry } = useEnquiry();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [activeIntl, setActiveIntl] = useState(0);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   const toggleFaq = (idx: number) => {
     if (openFaq !== idx) {
@@ -29,86 +174,118 @@ export function HomeClient({ faqs }: { faqs: FAQItem[] }) {
     setOpenFaq(openFaq === idx ? null : idx);
   };
 
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIdx(null);
+      if (e.key === 'ArrowRight')
+        setLightboxIdx((i) => (i === null ? null : (i + 1) % COMMUNITY_GALLERY.length));
+      if (e.key === 'ArrowLeft')
+        setLightboxIdx((i) =>
+          i === null ? null : (i - 1 + COMMUNITY_GALLERY.length) % COMMUNITY_GALLERY.length
+        );
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIdx]);
+
+  const currentIntl = INTERNATIONAL_MOMENTS[activeIntl];
+
   return (
     <div className="flex flex-col w-full">
-
       {/* =========================================================================
-          1. HERO SECTION (Cinematic Editorial, Himalayan Golden Hour)
+          SECTION 1 — CINEMATIC HERO ("THE GAME CHANGES YOU.")
           ========================================================================= */}
-      <section className="relative min-h-[92vh] flex items-center justify-center bg-ink text-chalk grain overflow-hidden">
-        {/* Background Image */}
+      <section className="relative min-h-[100svh] flex flex-col justify-end bg-ink text-chalk grain overflow-hidden">
+        {/* Curated Drive Hero Photograph (AUR-3643) */}
         <div className="absolute inset-0 z-0">
           <Image
-            src="/images/hero-himalaya.jpg"
-            alt="Aurium Sports youth athletes training with Himalayan peaks in background"
+            src="/images/curated/hero-action.webp"
+            alt="Aurium Sports youth footballer in black-and-gold kit controlling the ball in midfield action"
             fill
             sizes="100vw"
-            className="object-cover object-center opacity-65 scale-[1.02] transition-transform duration-1000"
             priority
+            className="object-cover object-[58%_24%] scale-[1.01]"
           />
-          {/* Subtle multi-stop gradient for readable contrast without losing photograph beauty */}
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/70" />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/40 to-transparent" />
+          {/* Editorial cinematic scrim — preserves subject clarity while guaranteeing WCAG AA text contrast */}
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/45" />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/45 to-transparent" />
+          <PitchLinesBackdrop className="text-chalk" opacity={0.05} />
         </div>
 
-        {/* Hero Content */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32 flex flex-col justify-end w-full min-h-[82vh]">
+        {/* Hero Copy & CTAs */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-16 sm:pb-20 lg:pb-24 w-full">
           <div className="max-w-3xl">
-            {/* Tagline Badge */}
-            <div className="inline-flex flex-wrap items-center gap-2.5 px-4 py-1.5 rounded-full bg-gold/20 border border-gold/40 backdrop-blur-md mb-6 max-w-full">
-              <span className="w-2 h-2 rounded-full bg-gold animate-pulse shrink-0"></span>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-gold font-sans leading-snug">
-                Kathmandu Valley Grassroots Ecosystem
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md mb-6">
+              <span className="w-2 h-2 rounded-full bg-gold animate-pulse shrink-0" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold font-sans">
+                Aurium Sports • Kathmandu Valley, Nepal • Ages 3–16
               </span>
             </div>
 
-            {/* Massive Display Title */}
-            <h1 className="display text-4xl sm:text-6xl lg:text-7xl text-white mb-6 uppercase">
-              <span className="block">Building More Than</span>
-              <span className="accent text-gold font-serif italic normal-case block mt-1.5">
-                Footballers.
+            <h1 className="display text-5xl sm:text-7xl lg:text-[5.5rem] text-white mb-6 uppercase leading-[0.96]">
+              <span className="block">The Game</span>
+              <span className="accent text-gold font-serif italic normal-case block mt-1">
+                Changes You.
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg lg:text-xl text-chalk/90 max-w-2xl font-sans leading-relaxed mb-8">
-              Nepal’s complete youth football &amp; sports ecosystem for <strong className="text-gold font-medium">Ages 3 to 16</strong>—from <strong className="text-white font-medium">Little Ballers (3–5)</strong> and <strong className="text-white font-medium">Academy Prep (6–8)</strong> to <strong className="text-gold font-medium">Invite-Only Elite Squads</strong>, international tournaments (<strong className="text-white font-medium">Dana Cup, Norway Cup, Yangshuo Cup</strong>), and our pioneering <strong className="text-gold font-medium">Sports for Mental Health</strong> model.
+            <p className="text-base sm:text-xl text-chalk/90 max-w-xl font-sans leading-relaxed mb-9">
+              Developing confident players and stronger individuals through football, sport and meaningful experiences.
             </p>
 
-            {/* CTAs */}
-            <div className="flex flex-wrap items-center gap-3.5 sm:gap-4">
-              <button
-                onClick={() => openEnquiry('register', 'academy')}
-                className={buttonClass('gold', '!py-4 !px-7 sm:!px-8 text-xs font-bold uppercase tracking-wider shadow-lg shadow-gold/25 animate-gold-pulse')}
-              >
-                Book a Spot
-              </button>
+            <div className="flex flex-wrap items-center gap-4">
               <Link
                 href="/programs"
-                className={buttonClass('outline-chalk', '!py-4 !px-7 sm:!px-8 text-xs group')}
+                onClick={() =>
+                  trackCtaClick({
+                    ctaText: 'Explore Programmes',
+                    ctaType: 'navigation_cta',
+                    ctaLocation: 'home_hero',
+                    destinationUrl: '/programs',
+                  })
+                }
+                className={buttonClass(
+                  'gold',
+                  '!py-4 !px-8 text-xs font-bold uppercase tracking-[0.16em] shadow-xl shadow-gold/20'
+                )}
               >
-                <span>View Our Programmes</span>
-                <span className="inline-block ml-1.5 transition-transform duration-300 group-hover:translate-x-1">→</span>
+                <span>Explore Programmes</span>
+                <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
               </Link>
+
+              <button
+                type="button"
+                onClick={() => {
+                  trackCtaClick({
+                    ctaText: 'Book a Trial',
+                    ctaType: 'academy_enrollment_cta',
+                    ctaLocation: 'home_hero',
+                    destinationUrl: '#enquiry-modal',
+                  });
+                  openEnquiry('register', 'academy');
+                }}
+                className={buttonClass(
+                  'outline-chalk',
+                  '!py-4 !px-8 text-xs font-bold uppercase tracking-[0.16em] backdrop-blur-sm'
+                )}
+              >
+                Book a Trial
+              </button>
             </div>
           </div>
-        </div>
 
-        {/* Floating Stat Bar At Base Of Hero */}
-        <div className="hidden lg:block absolute bottom-0 left-0 right-0 z-20 border-t border-white/10 bg-ink/80 backdrop-blur-md">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 grid grid-cols-4 divide-x divide-white/10">
-            {stats.map((s) => (
-              <div key={s.label} className="px-6 py-2 flex items-baseline gap-3">
-                <span className="display text-3xl text-gold">{s.value}{s.suffix}</span>
-                <span className="text-xs uppercase font-mono tracking-wider text-chalk/70">{s.label}</span>
-              </div>
-            ))}
+          {/* Subtle Editorial Scroll Indicator */}
+          <div className="hidden md:flex items-center justify-between pt-12 mt-12 border-t border-white/15 text-[11px] font-mono uppercase tracking-[0.2em] text-chalk/65">
+            <span>The Aurium Academy Pvt. Ltd. • Building More Than Footballers</span>
+            <span>5 Kathmandu Valley Hubs • Boys &amp; Girls Ages 3–16</span>
           </div>
         </div>
       </section>
 
-      {/* Marquee Ticker — Continuous Right-to-Left Programmes & Pathways Strip */}
+      {/* Continuous Right-to-Left Programmes & Pathways Marquee */}
       <section className="bg-gold text-ink py-3.5 border-y border-ink overflow-hidden select-none relative">
-        <div className="animate-marquee flex items-center whitespace-nowrap font-display uppercase tracking-wider text-sm sm:text-base">
+        <div className="animate-marquee flex items-center whitespace-nowrap font-display font-extrabold uppercase tracking-wider text-sm sm:text-base">
           {[0, 1].map((copyIdx) => (
             <div
               key={copyIdx}
@@ -117,466 +294,671 @@ export function HomeClient({ faqs }: { faqs: FAQItem[] }) {
             >
               <span>★ THE AURIUM ACADEMY (AGES 3–16)</span>
               <span>•</span>
-              <span>LITTLE BALLERS (AGES 3–5)</span>
+              <span>LITTLE BALLERS (3–5)</span>
               <span>•</span>
-              <span>ACADEMY PREP (AGES 6–8)</span>
+              <span>ACADEMY PREP (6–8)</span>
               <span>•</span>
-              <span>FOUNDATION (AGES 9–12)</span>
+              <span>FOUNDATION (9–12)</span>
               <span>•</span>
-              <span>YOUTH DEVELOPMENT (AGES 13–16)</span>
+              <span>YOUTH DEVELOPMENT (13–16)</span>
               <span>•</span>
-              <span>GOALKEEPER LAB (AGES 7–16)</span>
+              <span>GIRLS DEVELOPMENT (6–16)</span>
               <span>•</span>
-              <span>GIRLS DEVELOPMENT (AGES 6–16)</span>
+              <span>GOALKEEPER LAB (7–16)</span>
               <span>•</span>
-              <span>ELITE INVITE-ONLY (IDP)</span>
+              <span>ELITE INVITE-ONLY</span>
               <span>•</span>
-              <span>DANA CUP DENMARK • NORWAY CUP • YANGSHUO CUP</span>
+              <span>DANA CUP DENMARK • INTERNATIONAL TOURS</span>
               <span>•</span>
-              <span>SPORTS FOR MENTAL HEALTH (B.U.S.T.)</span>
-              <span>•</span>
-              <span>KATHMANDU • LALITPUR • BHAKTAPUR</span>
+              <span>SPORTS FOR MENTAL HEALTH</span>
               <span>•</span>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Mobile Stats Band */}
-      <section className="lg:hidden bg-ink-2 text-chalk py-8 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 grid grid-cols-2 gap-6 text-center">
-          {stats.map((s) => (
-            <div key={s.label} className="p-4 rounded-2xl bg-white/5 border border-white/5">
-              <div className="display text-3xl text-gold">{s.value}{s.suffix}</div>
-              <div className="text-[11px] uppercase font-mono tracking-wider text-chalk/70 mt-1">{s.label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* =========================================================================
-          1B. AGE-GROUP & SPECIALIST PLAYER PROGRAMMES (Direct Booking Hub)
+          SECTION 2 — BRAND PHILOSOPHY ("BUILDING MORE THAN FOOTBALLERS.")
           ========================================================================= */}
-      <PlayerProgrammesShowcase showHeader={true} />
-
-      {/* =========================================================================
-          2. CORE PHILOSOPHY & SPORTS FOR MENTAL HEALTH SPOTLIGHT
-          ========================================================================= */}
-      <section className="py-24 bg-chalk text-ink border-b border-ink/10 relative">
+      <section className="py-24 lg:py-32 bg-chalk text-ink border-b border-ink/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            {/* Editorial Visual */}
+            <Reveal className="lg:col-span-6">
+              <div className="relative rounded-3xl overflow-hidden bg-ink shadow-2xl border border-ink/10 aspect-[4/3]">
+                <Image
+                  src="/images/curated/philosophy-huddle.webp"
+                  alt="Aurium Sports youth players standing arm-in-arm in a team huddle wearing black-and-gold jerseys"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent" />
+                <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4">
+                  <div>
+                    <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-gold font-bold block">
+                      Aurium Philosophy
+                    </span>
+                    <span className="display text-2xl text-white uppercase">
+                      Develop The Player. Shape The Person.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            {/* Editorial Copy + Numbered Pillars */}
+            <Reveal delayMs={100} className="lg:col-span-6 space-y-8">
+              <div className="space-y-4">
+                <span className="eyebrow text-gold-deep">01 / Our Philosophy</span>
+                <h2 className="display text-4xl sm:text-5xl lg:text-6xl uppercase text-ink">
+                  Building More Than{' '}
+                  <span className="accent font-serif italic text-gold-deep normal-case block sm:inline">
+                    Footballers.
+                  </span>
+                </h2>
+                <p className="text-base sm:text-lg text-muted font-sans leading-relaxed">
+                  Aurium Sports is the public-facing home of <strong className="text-ink font-semibold">The Aurium Academy Pvt. Ltd.</strong> We use football as a structured vehicle to build resilient, confident, and emotionally grounded young people across Nepal.
+                </p>
+              </div>
 
-            <div className="lg:col-span-6 space-y-6">
-              <span className="eyebrow text-gold-deep">Pioneering Sports Science</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
+                {PHILOSOPHY_PILLARS.map((p) => (
+                  <div
+                    key={p.num}
+                    className="pt-4 border-t border-ink/15 space-y-2"
+                  >
+                    <span className="font-mono text-xs font-bold tracking-widest text-gold-deep">
+                      {p.num}
+                    </span>
+                    <h3 className="display text-xl uppercase text-ink">
+                      {p.title}
+                    </h3>
+                    <p className="text-sm text-muted font-sans leading-relaxed">
+                      {p.text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-2">
+                <Link
+                  href="/about"
+                  className={buttonClass('ink', '!py-3.5 !px-7 text-xs')}
+                >
+                  Read Our Story &amp; Vision <ArrowRight size={14} />
+                </Link>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 3 — IMPACT ("THE NUMBERS BEHIND THE MOVEMENT.")
+          ========================================================================= */}
+      <section className="py-20 lg:py-24 bg-white text-ink border-b border-ink/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div className="space-y-2">
+              <span className="eyebrow text-gold-deep">02 / Verified Impact</span>
               <h2 className="display text-4xl sm:text-5xl lg:text-6xl uppercase text-ink">
-                Not Just Better Athletes.{' '}
-                <span className="accent font-serif italic text-gold-deep normal-case block sm:inline">
-                  Healthier Minds.
+                The Numbers Behind{' '}
+                <span className="accent font-serif italic text-gold-deep normal-case">
+                  The Movement.
                 </span>
               </h2>
+            </div>
+            <p className="text-sm sm:text-base text-muted max-w-md font-sans leading-relaxed">
+              Verified community footprint across our Kathmandu, Lalitpur, and Bhaktapur training hubs and school partnerships.
+            </p>
+          </Reveal>
 
-              <p className="text-base text-muted font-sans leading-relaxed">
-                In Nepal, youth sports is frequently reduced to unstructured recreational kicking. Aurium Sports introduces an evidence-backed framework rooted in clinical sports psychology, injury prevention, and emotional resilience.
+          {/* Architectural Hairline Stat Strip */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 border-y border-ink/15 divide-y lg:divide-y-0 lg:divide-x divide-ink/15">
+            {stats.map((s) => (
+              <div
+                key={s.label}
+                className="py-10 px-4 sm:px-8 flex flex-col justify-between gap-3"
+              >
+                <CountUpStat
+                  value={s.value}
+                  suffix={s.suffix}
+                  className="display text-5xl sm:text-6xl lg:text-7xl text-ink"
+                />
+                <span className="text-xs font-mono uppercase tracking-[0.18em] text-muted font-semibold">
+                  {s.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 4 — PLAYER DEVELOPMENT PATHWAYS ("EVERY PLAYER HAS A PATHWAY.")
+          ========================================================================= */}
+      <PlayerProgrammesShowcase showHeader={true} showInternationalBanner={false} />
+
+      {/* =========================================================================
+          SECTION 5 — INTERNATIONAL EXPOSURE ("FROM KATHMANDU TO THE WORLD.")
+          ========================================================================= */}
+      <section className="py-24 lg:py-32 bg-ink text-chalk grain relative overflow-hidden border-b border-white/10">
+        <PitchLinesBackdrop className="text-gold" opacity={0.04} />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
+            <Reveal className="lg:col-span-7 space-y-4">
+              <span className="eyebrow text-gold">04 / International Exposure</span>
+              <h2 className="display text-4xl sm:text-6xl lg:text-7xl uppercase text-white">
+                From Kathmandu{' '}
+                <span className="accent font-serif italic text-gold normal-case block sm:inline">
+                  To The World.
+                </span>
+              </h2>
+              <p className="text-base sm:text-lg text-chalk/80 max-w-2xl font-sans leading-relaxed">
+                Dedicated academy players earn opportunities to experience international youth tournaments—including the <strong className="text-white">Dana Cup (Denmark)</strong>, <strong className="text-white">Norway Cup</strong>, and <strong className="text-white">Yangshuo Cup</strong>—gaining competitive maturity, cultural perspective, and lifelong confidence.
+              </p>
+            </Reveal>
+
+            <Reveal delayMs={100} className="lg:col-span-5 lg:text-right space-y-3">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/15 text-xs font-mono text-gold">
+                <Globe2 size={15} />
+                <span>July 2025: U14 Girls Dana Cup Quarter-Finalists</span>
+              </div>
+              <p className="text-xs text-chalk/60 font-sans">
+                International tour squads are selected transparently through academy assessment and trial preparation; participation is merit-based and not automatically guaranteed.
+              </p>
+            </Reveal>
+          </div>
+
+          {/* Interactive Cinematic Tournament Viewer */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            <div className="lg:col-span-8 relative rounded-3xl overflow-hidden border border-white/15 bg-ink-2 aspect-[16/10] shadow-2xl">
+              <Image
+                key={currentIntl.src}
+                src={currentIntl.src}
+                alt={currentIntl.alt}
+                fill
+                sizes="(max-width: 1024px) 100vw, 66vw"
+                className="object-cover object-center transition-opacity duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent" />
+              <div className="absolute bottom-6 left-6 right-6 space-y-2">
+                <span className="inline-block px-3 py-1 rounded-full bg-gold text-ink font-mono text-[10px] font-bold uppercase tracking-widest">
+                  {currentIntl.tag}
+                </span>
+                <h3 className="display text-2xl sm:text-3xl uppercase text-white">
+                  {currentIntl.title}
+                </h3>
+                <p className="text-sm text-chalk/85 font-sans max-w-xl">
+                  {currentIntl.caption}
+                </p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-4 flex flex-col justify-between gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-1 gap-3">
+                {INTERNATIONAL_MOMENTS.map((item, idx) => (
+                  <button
+                    key={item.src}
+                    type="button"
+                    onClick={() => setActiveIntl(idx)}
+                    className={`text-left p-4 rounded-2xl border transition-all flex items-center gap-4 ${
+                      activeIntl === idx
+                        ? 'bg-white/10 border-gold text-white shadow-lg'
+                        : 'bg-white/[0.03] border-white/10 text-chalk/70 hover:bg-white/[0.07] hover:text-white'
+                    }`}
+                  >
+                    <div className="relative w-16 h-12 rounded-xl overflow-hidden shrink-0 bg-ink-3">
+                      <Image
+                        src={item.src}
+                        alt=""
+                        fill
+                        sizes="64px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-mono uppercase tracking-widest text-gold">
+                        {item.tag}
+                      </div>
+                      <div className="font-display text-base uppercase truncate">
+                        {item.title}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackCtaClick({
+                      ctaText: 'Enquire About International Tours',
+                      ctaType: 'international_tour_cta',
+                      ctaLocation: 'home_international_section',
+                      destinationUrl: '#enquiry-modal',
+                    });
+                    openEnquiry(
+                      'register',
+                      'international',
+                      'International Tournament Selection Trials'
+                    );
+                  }}
+                  className={buttonClass('gold', 'w-full !py-3.5 text-xs')}
+                >
+                  Enquire About International Pathways <ArrowRight size={14} />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 6 — GIRLS' FOOTBALL
+          ("MORE OPPORTUNITIES. MORE CONFIDENCE. MORE GIRLS IN THE GAME.")
+          ========================================================================= */}
+      <section className="py-24 lg:py-32 bg-chalk text-ink border-b border-ink/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            <Reveal className="lg:col-span-6 space-y-6">
+              <span className="eyebrow text-gold-deep">05 / Girls&apos; Football Development</span>
+              <h2 className="display text-4xl sm:text-5xl lg:text-6xl uppercase text-ink">
+                More Opportunities. More Confidence.{' '}
+                <span className="accent font-serif italic text-gold-deep normal-case block mt-1">
+                  More Girls In The Game.
+                </span>
+              </h2>
+              <p className="text-base sm:text-lg text-muted font-sans leading-relaxed">
+                Girls&apos; football at Aurium is not a side activity—it is a core pillar of our academy. Our dedicated <strong className="text-ink">Girls Development Programme (Ages 6–16)</strong> delivers equal coaching quality, structured match exposure, and a welcoming environment where girls play with courage and ambition.
               </p>
 
-              {/* BUST Breakdown Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div className="p-5 rounded-2xl bg-white border border-ink/10">
+                  <div className="font-mono text-xs font-bold uppercase tracking-widest text-gold-deep mb-1">
+                    Equal Coaching Standard
+                  </div>
+                  <p className="text-sm text-muted font-sans">
+                    Full technical, tactical, and physical development curriculum led by committed academy coaches.
+                  </p>
+                </div>
+                <div className="p-5 rounded-2xl bg-white border border-ink/10">
+                  <div className="font-mono text-xs font-bold uppercase tracking-widest text-gold-deep mb-1">
+                    Proven Pathway
+                  </div>
+                  <p className="text-sm text-muted font-sans">
+                    From first-time beginners in Kathmandu to representing Nepal at the Dana Cup U14 Girls Quarter-Finals.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 pt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackCtaClick({
+                      ctaText: 'Book Girls Football Trial',
+                      ctaType: 'girls_football_cta',
+                      ctaLocation: 'home_girls_section',
+                      destinationUrl: '#enquiry-modal',
+                    });
+                    openEnquiry('register', 'academy', 'Girls Development (Ages 6–16)');
+                  }}
+                  className={buttonClass('ink', '!py-4 !px-8 text-xs')}
+                >
+                  Book a Girls&apos; Trial Session <ArrowRight size={14} />
+                </button>
+                <Link
+                  href="/programs/girls-development"
+                  className={buttonClass('outline-ink', '!py-4 !px-7 text-xs')}
+                >
+                  View Girls&apos; Programme
+                </Link>
+              </div>
+            </Reveal>
+
+            {/* Asymmetric Dual-Photograph Composition (Landscape + 4:5 Portrait) */}
+            <Reveal delayMs={120} className="lg:col-span-6">
+              <div className="grid grid-cols-12 gap-4 items-end">
+                <div className="col-span-7 relative aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl border border-ink/10 bg-ink">
+                  <Image
+                    src="/images/curated/girls-editorial.webp"
+                    alt="Aurium Sports U14 girls footballer dribbling past defenders during international tournament play"
+                    fill
+                    sizes="(max-width: 1024px) 60vw, 30vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <div className="col-span-5 space-y-4">
+                  <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-xl border border-ink/10 bg-ink">
+                    <Image
+                      src="/images/curated/girls-celebration.webp"
+                      alt="Two Aurium Sports girls teammates celebrating joyfully together on the football pitch"
+                      fill
+                      sizes="(max-width: 1024px) 40vw, 20vw"
+                      className="object-cover object-top"
+                    />
+                  </div>
+                  <div className="p-5 rounded-3xl bg-ink text-chalk space-y-1.5">
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-gold font-bold">
+                      Ages 6–16 • Open to Beginners
+                    </span>
+                    <div className="display text-2xl uppercase text-white">
+                      Confidence On &amp; Off The Pitch
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 7 — SPORTS FOR MENTAL HEALTH ("STRONGER MINDS. STRONGER PLAYERS.")
+          ========================================================================= */}
+      <section className="py-24 lg:py-32 bg-[#0E221C] text-chalk relative overflow-hidden border-b border-white/10">
+        <PitchLinesBackdrop className="text-chalk" opacity={0.05} />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            {/* Dual Human Connection Photographs */}
+            <Reveal className="lg:col-span-6 space-y-4">
+              <div className="relative aspect-[16/10] rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
+                <Image
+                  src="/images/curated/mental-health-bond.webp"
+                  alt="Two smiling Aurium Sports players sharing a joyful moment of friendship and belonging on the pitch"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover object-[50%_25%]"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch">
+                <div className="sm:col-span-7 relative aspect-[16/10] rounded-2xl overflow-hidden border border-white/15">
+                  <Image
+                    src="/images/curated/mental-health-circle.webp"
+                    alt="Two young Aurium players stretching and talking together calmly on the turf"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 30vw"
+                    className="object-cover object-center"
+                  />
+                </div>
+                <div className="sm:col-span-5 p-5 rounded-2xl bg-white/5 border border-white/10 flex flex-col justify-between">
+                  <HeartHandshake size={24} className="text-gold" />
+                  <div>
+                    <div className="display text-xl uppercase text-white">
+                      Belonging First
+                    </div>
+                    <p className="text-xs text-chalk/70 font-sans mt-1">
+                      Encouragement, inclusion, and positive coaching in every session.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+
+            {/* Editorial Copy + B.U.S.T. Routine */}
+            <Reveal delayMs={100} className="lg:col-span-6 space-y-6">
+              <span className="eyebrow text-gold">06 / Sports For Mental Health</span>
+              <h2 className="display text-4xl sm:text-5xl lg:text-6xl uppercase text-white">
+                Stronger Minds.{' '}
+                <span className="accent font-serif italic text-gold normal-case block sm:inline">
+                  Stronger Players.
+                </span>
+              </h2>
+              <p className="text-base sm:text-lg text-chalk/85 font-sans leading-relaxed">
+                Structured team sport gives children a healthy outlet for movement, emotional regulation, friendship, and self-belief. Every Aurium session weaves our <strong className="text-gold">B.U.S.T.</strong> routine into pitch habits so young people feel supported, heard, and energized.
+              </p>
+
+              <div className="grid grid-cols-2 gap-3.5 pt-2">
                 {bust.map((b) => (
-                  <div key={b.letter} className="p-4 bg-white rounded-2xl border border-ink/10 shadow-sm flex items-center gap-3.5">
-                    <span className="w-11 h-11 rounded-xl bg-ink text-gold flex items-center justify-center display text-xl shrink-0 font-mono">
+                  <div
+                    key={b.letter}
+                    className="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3.5"
+                  >
+                    <span className="w-11 h-11 rounded-xl bg-gold text-ink flex items-center justify-center display text-2xl shrink-0">
                       {b.letter}
                     </span>
                     <div>
-                      <div className="font-bold text-xs sm:text-sm uppercase tracking-wider text-ink">{b.word}</div>
-                      <div className="text-xs text-muted font-sans">Every Session</div>
+                      <div className="font-bold text-xs sm:text-sm uppercase tracking-wider text-white">
+                        {b.word}
+                      </div>
+                      <div className="text-[11px] text-chalk/65 font-sans">
+                        Daily Session Habit
+                      </div>
                     </div>
                   </div>
                 ))}
               </div>
 
-              <div className="pt-4 flex flex-wrap items-center gap-3.5">
-                <Link
-                  href="/mental-health"
-                  className={buttonClass('ink', '!py-3.5 !px-7 text-xs')}
-                >
-                  Explore Mental Health Model →
-                </Link>
-                <button
-                  onClick={() => openEnquiry('inquiry', 'sports-mental-health')}
-                  className={buttonClass('outline-ink', '!py-3.5 !px-6 text-xs')}
-                >
-                  Book School Workshop
-                </button>
-              </div>
-            </div>
-
-            {/* Right: Pitch Visual & Weekly Split */}
-            <div className="lg:col-span-6">
-              <div className="bg-ink text-chalk rounded-3xl p-8 sm:p-10 border border-white/10 relative overflow-hidden grain shadow-2xl">
-                <div className="relative z-10 space-y-6">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                    <div>
-                      <span className="text-xs font-mono uppercase tracking-widest text-gold font-bold">Weekly Microcycle</span>
-                      <h3 className="display text-2xl uppercase tracking-tight text-white mt-1">3-Day Development Model</h3>
-                    </div>
-                    <span className="px-3 py-1 bg-white/10 text-chalk text-[11px] font-mono rounded-full">Periodized</span>
-                  </div>
-
-                  <div className="space-y-4">
-                    {weeklyPlan.map((d) => (
-                      <div key={d.day} className="p-4 rounded-2xl bg-white/5 border border-white/10">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="font-display uppercase text-gold text-lg">{d.day}</span>
-                          <span className="text-xs font-semibold text-chalk/90">{d.focus}</span>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {d.blocks.map((b) => (
-                            <span key={b} className="text-[10px] font-mono px-2 py-1 bg-ink/80 rounded-md text-chalk/80 border border-white/5">
-                              {b}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <p className="text-[11px] text-chalk/60 font-sans italic border-t border-white/10 pt-4">
-                    Every session is guided by certified coaches with player check-ins, hydration monitoring, and post-session reflection circles.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* =========================================================================
-          3. COMPREHENSIVE SERVICES CATALOG (Bento Architecture)
-          ========================================================================= */}
-      <section className="py-24 bg-white text-ink border-b border-ink/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
-            <div>
-              <span className="eyebrow text-gold-deep">Our Complete Ecosystem</span>
-              <h2 className="display text-4xl sm:text-5xl lg:text-6xl uppercase text-ink mt-2.5">
-                Nine Pathways to Excellence.
-              </h2>
-            </div>
-            <p className="text-muted text-sm sm:text-base max-w-md font-sans leading-relaxed">
-              From foundational school classes to international tournament competition, turf infrastructure, and career coaching pathways.
-            </p>
-          </div>
-
-          {/* Bento Grid: 9 Services */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {services.map((svc) => (
-              <div
-                key={svc.slug}
-                className="group relative bg-chalk rounded-3xl border border-ink/10 overflow-hidden flex flex-col justify-between hover:border-ink/40 hover:shadow-xl transition-all duration-300"
-              >
-                {/* Card Top: Image / Motif */}
-                <div className="relative h-52 w-full overflow-hidden bg-ink">
-                  {svc.image ? (
-                    <Image
-                      src={svc.image}
-                      alt={svc.imageAlt || `${svc.name} - Aurium Sports in Kathmandu, Nepal`}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-700 opacity-80 group-hover:opacity-100"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-ink to-ink-2">
-                      <span className="display text-6xl text-white/10 tracking-widest uppercase">
-                        {svc.motif}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Category Pill */}
-                  <div className="absolute top-4 left-4 z-10">
-                    <span className="px-3 py-1 bg-ink/90 backdrop-blur-md text-gold text-[10px] font-mono uppercase tracking-wider font-bold rounded-full border border-gold/30">
-                      {svc.group}
-                    </span>
-                  </div>
-
-                  {/* Price Tag if available */}
-                  {svc.offerings[0]?.meta && (
-                    <div className="absolute top-4 right-4 z-10">
-                      <span className="px-3 py-1 bg-white/90 backdrop-blur-md text-ink text-[10px] font-mono font-bold rounded-full">
-                        {svc.offerings[0].meta}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Card Body */}
-                <div className="p-6 sm:p-7 flex-grow flex flex-col justify-between space-y-5">
-                  <div>
-                    <span className="text-[11px] font-mono text-gold-deep font-bold uppercase tracking-wider">
-                      {svc.kicker}
-                    </span>
-                    <h3 className="display text-2xl uppercase text-ink mt-1.5">
-                      {svc.name}
-                    </h3>
-                    <p className="text-sm text-muted font-sans leading-relaxed mt-2.5 line-clamp-3">
-                      {svc.summary}
-                    </p>
-                  </div>
-
-                  {/* Audience Pills */}
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {svc.audience.map((a) => (
-                      <span key={a} className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-white border border-ink/10 text-muted">
-                        {a}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Card Actions */}
-                  <div className="pt-4 border-t border-ink/10 flex items-center justify-between gap-3">
-                    <Link
-                      href={`/services/${svc.slug}`}
-                      className="text-xs font-bold text-ink hover:text-gold-deep flex items-center gap-1 transition-colors"
-                    >
-                      Details & Syllabus <ArrowRight size={13} />
-                    </Link>
-
-                    <button
-                      onClick={() => openEnquiry(svc.offerings[0]?.intent || 'register', svc.slug)}
-                      className="px-4 py-2 bg-ink text-gold hover:bg-gold hover:text-ink font-mono text-[11px] font-bold uppercase rounded-full tracking-wider transition-all"
-                    >
-                      Enquire Now
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="text-center mt-12">
-            <Link
-              href="/programs"
-              className={buttonClass('outline-ink', '!py-3.5 !px-8 text-xs')}
-            >
-              View Full Program Details & Packages →
-            </Link>
-          </div>
-
-        </div>
-      </section>
-
-      {/* =========================================================================
-          4. INTERNATIONAL PATHWAY (DANA CUP, NORWAY CUP, YANGSHUO CUP & BEYOND)
-          ========================================================================= */}
-      <section className="py-24 bg-ink text-chalk grain relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-
-            <div className="lg:col-span-7 space-y-6">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="eyebrow text-gold">Global Tournament Pathways</span>
-                <span className="px-3 py-1 rounded-full bg-gold text-ink font-mono text-[10px] font-bold uppercase tracking-wider animate-pulse">
-                  🇩🇰 Dana Cup • 🇳🇴 Norway Cup • 🇨🇳 Yangshuo Cup
+              <div className="p-4 rounded-2xl bg-ink/50 border border-white/10 text-xs text-chalk/70 font-sans leading-relaxed flex items-start gap-3">
+                <ShieldCheck size={16} className="text-gold shrink-0 mt-0.5" />
+                <span>
+                  Our Sports for Mental Health initiative promotes holistic youth wellbeing through positive coaching and community belonging; it is a developmental programme and does not replace professional clinical or medical care.
                 </span>
-              </div>
-              <h2 className="display text-4xl sm:text-5xl lg:text-6xl uppercase text-white">
-                Putting Nepal On The{' '}
-                <span className="accent font-serif italic text-gold normal-case block sm:inline">
-                  World Football Map.
-                </span>
-              </h2>
-
-              <p className="text-base text-chalk/85 font-sans leading-relaxed">
-                Aurium Sports connects dedicated young players in Nepal directly to the world&apos;s premier international youth tournaments—including the <strong className="text-white">Dana Cup (Denmark)</strong>, <strong className="text-white">Norway Cup (Oslo, Norway)</strong>, <strong className="text-white">Yangshuo Cup (Guilin, China)</strong>, <strong className="text-white">Gothia Cup (Sweden)</strong>, and elite European &amp; Asian youth invitations.
-              </p>
-
-              <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-                <div className="text-gold font-display text-xl uppercase tracking-wide">
-                  Dana Cup European Quarter-Finalists &amp; Multi-Nation Tours
-                </div>
-                <p className="text-sm text-chalk/80 font-sans leading-relaxed">
-                  At the July 2025 <strong className="text-white">Dana Cup in Denmark</strong>, the <strong className="text-white">Aurium x Rato Bangala U14 Girls</strong> squad made history by advancing to the European Quarter-Finals. Building on this landmark achievement, our 2026–2027 international calendar expands across Scandinavia and Asia with official delegations to the <strong className="text-gold">Dana Cup</strong>, <strong className="text-gold">Norway Cup</strong>, and <strong className="text-gold">Yangshuo Cup</strong>.
-                </p>
-                <div className="pt-2 text-xs font-mono text-gold flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-                  <span>Selection Trials Active: U10 • U12 • U14 • U16 Boys &amp; Girls Squads</span>
-                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
-                <button
-                  onClick={() => openEnquiry('register', 'international', 'International Tournament Selection Trials (Dana Cup / Norway Cup / Yangshuo Cup)')}
-                  className={buttonClass('gold', '!py-3.5 !px-8 text-xs font-bold uppercase tracking-wider shadow-lg shadow-gold/20')}
-                >
-                  Book International Trial Spot
-                </button>
                 <Link
-                  href="/camps"
-                  className={buttonClass('outline-chalk', '!py-3.5 !px-6 text-xs font-bold uppercase tracking-wider')}
+                  href="/mental-health"
+                  className={buttonClass('gold', '!py-3.5 !px-7 text-xs')}
                 >
-                  View Preparation Camps →
+                  Explore Sports for Mental Health <ArrowRight size={14} />
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => openEnquiry('inquiry', 'sports-mental-health')}
+                  className={buttonClass('outline-chalk', '!py-3.5 !px-6 text-xs')}
+                >
+                  School Wellbeing Workshops
+                </button>
               </div>
-            </div>
-
-            <div className="lg:col-span-5">
-              <div className="relative aspect-[4/3] rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
-                <Image
-                  src="/images/stadium-night.jpg"
-                  alt="Aurium squads competing on international pitch"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-transparent to-transparent"></div>
-                <div className="absolute bottom-6 left-6 right-6">
-                  <div className="display text-2xl uppercase text-white">Europe &amp; Asia Tours</div>
-                  <div className="text-xs text-gold font-mono uppercase tracking-wider">Dana Cup • Norway Cup • Yangshuo Cup</div>
-                </div>
-              </div>
-            </div>
-
+            </Reveal>
           </div>
-
         </div>
       </section>
 
       {/* =========================================================================
-          4B. CREATIVE COACHING DIRECTORATE REMARKS & PARENT TESTIMONIALS
+          SECTION 8 — COACHING & METHODOLOGY ("DEVELOPMENT IS NEVER ACCIDENTAL.")
           ========================================================================= */}
-      <CoachingRemarksAndTestimonials />
+      <section className="py-24 lg:py-32 bg-white text-ink border-b border-ink/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <Reveal className="lg:col-span-6 space-y-5">
+              <span className="eyebrow text-gold-deep">07 / Coaching &amp; Methodology</span>
+              <h2 className="display text-4xl sm:text-5xl lg:text-6xl uppercase text-ink">
+                Development Is{' '}
+                <span className="accent font-serif italic text-gold-deep normal-case block sm:inline">
+                  Never Accidental.
+                </span>
+              </h2>
+              <p className="text-base sm:text-lg text-muted font-sans leading-relaxed">
+                Every Aurium session follows a deliberate six-phase coaching flow and a periodized 3-day weekly microcycle—ensuring children progress safely without burnout or chaotic unguided scrimmages.
+              </p>
+
+              {/* 6-Phase Session Structure */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                {SESSION_PHASES.map((step) => (
+                  <div
+                    key={step.num}
+                    className="p-4 rounded-2xl bg-chalk border border-ink/10 space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="display text-xl uppercase text-ink">
+                        {step.phase}
+                      </span>
+                      <span className="font-mono text-xs font-bold text-gold-deep">
+                        {step.num}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted font-sans leading-relaxed">
+                      {step.summary}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+
+            <Reveal delayMs={120} className="lg:col-span-6 space-y-6">
+              <div className="relative aspect-[16/10] rounded-3xl overflow-hidden border border-ink/10 shadow-xl bg-ink">
+                <Image
+                  src="/images/curated/coaching-methodology.webp"
+                  alt="Aurium Sports coach instructing young footballers during a structured warm-up and activation circle on Kathmandu turf"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-transparent to-transparent" />
+                <div className="absolute bottom-4 left-5 right-5 text-white">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-gold font-bold">
+                    Kathmandu Turf Session
+                  </span>
+                  <div className="display text-xl uppercase">
+                    Structured Coaching In Action
+                  </div>
+                </div>
+              </div>
+
+              {/* Periodized 3-Day Weekly Microcycle */}
+              <div className="rounded-3xl bg-ink text-chalk p-6 sm:p-7 space-y-4">
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                  <span className="font-mono text-xs uppercase tracking-widest text-gold font-bold">
+                    Weekly 3-Day Microcycle
+                  </span>
+                  <span className="text-[11px] font-mono text-chalk/65">
+                    90-Min Core Sessions
+                  </span>
+                </div>
+                <div className="space-y-3">
+                  {weeklyPlan.map((d) => (
+                    <div
+                      key={d.day}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-white/5 border border-white/10"
+                    >
+                      <div>
+                        <span className="font-display text-lg uppercase text-gold mr-2">
+                          {d.day}
+                        </span>
+                        <span className="text-xs font-semibold text-white">
+                          {d.focus}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {d.blocks.slice(0, 4).map((b) => (
+                          <span
+                            key={b}
+                            className="text-[10px] font-mono px-2 py-0.5 rounded bg-ink text-chalk/75 border border-white/10"
+                          >
+                            {b}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
 
       {/* =========================================================================
-          5. THE 6-STAGE PLAYER JOURNEY STEPPER
+          SECTION 9 — COMMUNITY & STORIES ("THE AURIUM EXPERIENCE.")
           ========================================================================= */}
-      <section className="py-24 bg-chalk text-ink border-b border-ink/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-          <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
-            <span className="eyebrow text-gold-deep justify-center">Long-Term Athletic Development</span>
-            <h2 className="display text-3xl sm:text-5xl uppercase text-ink">
-              The 6-Stage Aurium Pathway.
-            </h2>
-            <p className="text-sm sm:text-base text-muted font-sans leading-relaxed">
-              We guide children from their first discovery of the sport through school competition, elite academy leagues, and life leadership.
+      <section className="py-24 lg:py-32 bg-chalk text-ink border-b border-ink/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="space-y-2">
+              <span className="eyebrow text-gold-deep">08 / Community &amp; Stories</span>
+              <h2 className="display text-4xl sm:text-5xl lg:text-6xl uppercase text-ink">
+                The Aurium{' '}
+                <span className="accent font-serif italic text-gold-deep normal-case">
+                  Experience.
+                </span>
+              </h2>
+            </div>
+            <p className="text-sm sm:text-base text-muted max-w-md font-sans leading-relaxed">
+              Real moments from our Kathmandu camps, specialist goalkeeper sessions, partner schools, and international tournaments. Click any photograph to inspect full-screen.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            {journey.map((j, idx) => (
-              <div
-                key={j.step}
-                className="group p-6 bg-white rounded-2xl border border-ink/10 shadow-sm flex flex-col justify-between min-h-[12.5rem] gap-4 sporty-card relative overflow-hidden"
+          {/* Editorial Mixed-Format Gallery Mosaic */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+            {COMMUNITY_GALLERY.map((item, idx) => (
+              <button
+                key={item.src}
+                type="button"
+                onClick={() => setLightboxIdx(idx)}
+                className={`group relative rounded-3xl overflow-hidden bg-ink border border-ink/10 text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold ${item.span} ${item.aspect}`}
               >
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gold to-gold-deep scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500" />
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="display text-3xl text-gold-deep group-hover:scale-110 transition-transform origin-left">0{idx + 1}</span>
-                    <span className="text-[10px] font-mono text-muted opacity-0 group-hover:opacity-100 group-hover:translate-x-0 -translate-x-2 transition-all">STAGE →</span>
-                  </div>
-                  <h4 className="display text-lg uppercase text-ink">{j.step}</h4>
+                <Image
+                  src={item.src}
+                  alt={item.alt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 60vw"
+                  className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent" />
+                <div className="absolute top-4 right-4 w-9 h-9 rounded-full bg-ink/70 text-chalk flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm">
+                  <Maximize2 size={15} />
                 </div>
-                <p className="text-xs sm:text-[13px] text-muted font-sans leading-relaxed">
-                  {j.line}
-                </p>
-              </div>
+                <div className="absolute bottom-5 left-5 right-5">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-gold font-bold">
+                    {item.label}
+                  </span>
+                  <div className="display text-2xl text-white uppercase mt-0.5">
+                    {item.title}
+                  </div>
+                </div>
+              </button>
             ))}
           </div>
-
         </div>
       </section>
 
-      {/* =========================================================================
-          5b. NEXTSPORTZ DIGITAL PLAYER PASSPORT SPOTLIGHT
-          ========================================================================= */}
-      <section className="py-20 bg-ink text-chalk grain relative border-b border-white/10 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="rounded-3xl bg-gradient-to-r from-white/[0.07] via-white/[0.04] to-transparent p-8 sm:p-12 border border-white/15 shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-10">
+      {/* Parent & Partner Testimonials (Left-to-Right Scroll) */}
+      <CoachingRemarksAndTestimonials />
 
-            <div className="space-y-4 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 text-gold border border-gold/30 text-xs font-mono font-bold uppercase tracking-wider">
-                <Sparkles size={14} /> Technology & Analytics Partner
-              </div>
-              <h2 className="display text-3xl sm:text-5xl uppercase tracking-tight text-white leading-tight">
-                Every Player Has A <br />
-                <span className="accent font-serif italic text-gold normal-case">Digital NextSportz Card.</span>
-              </h2>
-              <p className="text-sm text-chalk/80 font-sans leading-relaxed">
-                Aurium Sports connects youth training to the **NextSportz** analytics engine. Every session builds verifiable Training Potential Rating (TPR) points across pace, shooting, passing, dribbling, defense, and physical conditioning—giving players a permanent, scouting-ready digital football card.
-              </p>
-              <div className="flex flex-wrap items-center gap-6 pt-2 text-xs font-mono text-chalk/70">
-                <span className="flex items-center gap-1.5 text-gold">
-                  <BarChart3 size={16} /> 6-Pillar Skill Vector
-                </span>
-                <span className="flex items-center gap-1.5 text-emerald-400">
-                  <ShieldCheck size={16} /> 100% Verified Records
-                </span>
-                <span>🇳🇵 Official Nepal Grassroots Engine</span>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-center gap-4 shrink-0">
-              <Link
-                href="/tournaments"
-                className={buttonClass('gold', '!py-3.5 !px-8 text-xs font-bold uppercase tracking-wider shadow-lg shadow-gold/20')}
-              >
-                View Player Cards & Stats →
-              </Link>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          5B. SOCIAL MEDIA REELS & HIGHLIGHTS HUB (@AURIUMSPORTS)
-          ========================================================================= */}
-      <SocialMediaShowcase />
-
-      {/* =========================================================================
-          6. FREQUENTLY ASKED QUESTIONS & GEO KNOWLEDGE HUB
-          ========================================================================= */}
+      {/* Frequently Asked Questions (Preserves SEO & FAQPage Schema Alignment) */}
       <section className="py-24 bg-white text-ink border-b border-ink/10">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-
           <div className="text-center space-y-3">
             <div className="inline-flex items-center gap-2 text-gold-deep font-mono text-xs uppercase font-bold tracking-widest">
-              <HelpCircle size={16} /> FAQ & Academy Guide
+              <HelpCircle size={16} /> Parent &amp; School Guide
             </div>
-            <h2 className="display text-3xl sm:text-5xl uppercase tracking-tight text-ink">
-              Answers For Parents & Schools.
+            <h2 className="display text-4xl sm:text-5xl uppercase text-ink">
+              Answers For Parents &amp; Schools.
             </h2>
-            <p className="text-xs text-muted font-sans max-w-lg mx-auto">
-              Everything you need to know about joining Aurium Sports, training locations across Kathmandu, and our coaching philosophy.
+            <p className="text-sm text-muted font-sans max-w-lg mx-auto">
+              Everything you need to know about joining Aurium Sports, training locations across Kathmandu Valley, and our coaching standards.
             </p>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             {faqs.map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (
                 <div
                   key={faq.question}
-                  className="rounded-2xl border border-ink/10 bg-chalk overflow-hidden transition-all duration-200"
+                  className="rounded-2xl border border-ink/10 bg-chalk overflow-hidden transition-all"
                 >
                   <button
+                    type="button"
                     onClick={() => toggleFaq(idx)}
-                    className="w-full p-6 text-left flex items-center justify-between gap-4 font-display uppercase tracking-tight text-base sm:text-lg text-ink hover:text-gold-deep transition-colors"
+                    aria-expanded={isOpen}
+                    className="w-full p-6 text-left flex items-center justify-between gap-4 font-display uppercase text-lg sm:text-xl text-ink hover:text-gold-deep transition-colors"
                   >
                     <span>{faq.question}</span>
                     <ChevronDown
                       size={18}
-                      className={`shrink-0 text-gold-deep transition-transform duration-200 ${isOpen ? 'rotate-180' : ''
-                        }`}
+                      className={`shrink-0 text-gold-deep transition-transform duration-200 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-6 pb-6 pt-1 text-xs sm:text-sm text-muted font-sans leading-relaxed border-t border-ink/5">
+                    <div className="px-6 pb-6 pt-1 text-sm text-muted font-sans leading-relaxed border-t border-ink/5">
                       {faq.answer}
                     </div>
                   )}
@@ -584,64 +966,103 @@ export function HomeClient({ faqs }: { faqs: FAQItem[] }) {
               );
             })}
           </div>
-
         </div>
       </section>
 
       {/* =========================================================================
-          7. LEADERSHIP & QUOTE
+          SECTION 10 — FINAL CTA ("YOUR CHILD'S JOURNEY STARTS HERE.")
           ========================================================================= */}
-      <section className="py-24 bg-chalk text-ink border-b border-ink/10">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
-          <span className="eyebrow text-gold-deep justify-center">Leadership Philosophy</span>
-
-          <blockquote className="display text-3xl sm:text-5xl md:text-6xl uppercase tracking-tight text-ink max-w-4xl mx-auto leading-tight">
-            “People don’t choose Aurium Sports simply because we teach football. They choose us because we <span className="accent font-serif italic normal-case text-gold-deep">develop people.</span>”
-          </blockquote>
-
-          <div className="flex flex-col items-center justify-center gap-2 pt-4">
-            <span className="font-bold text-xl text-ink">Diwas Agasti</span>
-            <span className="text-xs text-gold-deep font-bold uppercase tracking-widest font-mono">
-              Sports Director & Owner
-            </span>
-            <span className="text-xs text-muted font-sans">
-              Leading a certified roster of 12 coaches including GK and Strength & Conditioning specialists across Kathmandu
-            </span>
-          </div>
-
-          <div className="pt-4">
-            <Link
-              href="/about"
-              className={buttonClass('outline-ink', '!py-3.5 !px-8 text-xs')}
-            >
-              Meet The Full Coaching & Technical Team →
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          8. FAST ENROLLMENT CALLOUT
-          ========================================================================= */}
-      <section className="py-20 bg-ink text-chalk relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="max-w-xl">
-            <span className="text-xs font-mono uppercase tracking-widest text-gold font-bold">
-              Kathmandu Locations • Baneshwor • Jorpati • Bhaktapur
-            </span>
-            <h2 className="display text-4xl sm:text-5xl uppercase tracking-tight text-white mt-2">
-              Start Your Training This Week.
+      <section className="py-24 lg:py-28 bg-ink text-chalk grain relative overflow-hidden">
+        <PitchLinesBackdrop className="text-gold" opacity={0.05} />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12">
+          <div className="max-w-3xl space-y-4">
+            <span className="eyebrow text-gold">Begin With Aurium</span>
+            <h2 className="display text-4xl sm:text-6xl lg:text-7xl uppercase text-white">
+              Your Child&apos;s Journey{' '}
+              <span className="accent font-serif italic text-gold normal-case block sm:inline">
+                Starts Here.
+              </span>
             </h2>
-            <p className="text-chalk/70 text-sm mt-3 font-sans">
-              Academy admissions and camp registrations are processed directly with our coaching coordinators via WhatsApp or Email.
+            <p className="text-base sm:text-lg text-chalk/80 font-sans leading-relaxed max-w-2xl">
+              Whether your child is taking their very first touches at age 3 or preparing for structured youth competition, our academy desk will guide you to the right cohort and training hub.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 shrink-0">
+          {/* 4-Step Parent Conversion Pathway */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Link
+              href="/programs"
+              className="group p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-gold transition-all space-y-2"
+            >
+              <span className="font-mono text-xs text-gold font-bold">01</span>
+              <div className="display text-xl uppercase text-white group-hover:text-gold transition-colors">
+                Choose a Programme
+              </div>
+              <p className="text-xs text-chalk/70 font-sans">
+                Compare all 7 age-group and specialist pathways (Ages 3–16).
+              </p>
+            </Link>
+
+            <Link
+              href="/schedule"
+              className="group p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-gold transition-all space-y-2"
+            >
+              <span className="font-mono text-xs text-gold font-bold flex items-center gap-1.5">
+                02 <MapPin size={12} />
+              </span>
+              <div className="display text-xl uppercase text-white group-hover:text-gold transition-colors">
+                Find Your Hub
+              </div>
+              <p className="text-xs text-chalk/70 font-sans">
+                5 verified grounds across Baneshwor, Patan Dhoka, Gairidhara, Khumaltar &amp; Sirutar.
+              </p>
+            </Link>
+
+            <Link
+              href="/schedule"
+              className="group p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-gold transition-all space-y-2"
+            >
+              <span className="font-mono text-xs text-gold font-bold flex items-center gap-1.5">
+                03 <Calendar size={12} />
+              </span>
+              <div className="display text-xl uppercase text-white group-hover:text-gold transition-colors">
+                Review Schedules
+              </div>
+              <p className="text-xs text-chalk/70 font-sans">
+                Check morning, afternoon, and weekend slots for your child&apos;s age group.
+              </p>
+            </Link>
+
             <button
+              type="button"
               onClick={() => {
                 trackCtaClick({
-                  ctaText: 'Book a Spot Now',
+                  ctaText: 'Book a Trial',
+                  ctaType: 'academy_enrollment_cta',
+                  ctaLocation: 'home_final_cta_card',
+                  destinationUrl: '#enquiry-modal',
+                });
+                openEnquiry('register', 'academy');
+              }}
+              className="group text-left p-6 rounded-2xl bg-gold text-ink hover:bg-chalk transition-all space-y-2 shadow-xl"
+            >
+              <span className="font-mono text-xs font-bold">04 • START NOW</span>
+              <div className="display text-xl uppercase flex items-center justify-between">
+                <span>Book a Trial</span>
+                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+              </div>
+              <p className="text-xs text-ink/80 font-sans">
+                Submit a quick online trial enquiry and hear directly from our coordinators.
+              </p>
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 pt-2">
+            <button
+              type="button"
+              onClick={() => {
+                trackCtaClick({
+                  ctaText: 'Book a Trial Session',
                   ctaType: 'academy_enrollment_cta',
                   ctaLocation: 'home_bottom_banner',
                   destinationUrl: '#enquiry-modal',
@@ -650,8 +1071,9 @@ export function HomeClient({ faqs }: { faqs: FAQItem[] }) {
               }}
               className={buttonClass('gold', '!py-4 !px-8 text-xs')}
             >
-              Book a Spot Now
+              Book a Trial Session <ArrowRight size={15} />
             </button>
+
             <a
               href={`https://wa.me/${site.whatsapp}`}
               target="_blank"
@@ -661,10 +1083,92 @@ export function HomeClient({ faqs }: { faqs: FAQItem[] }) {
             >
               <MessageCircle size={16} /> WhatsApp ({site.phones[0]})
             </a>
+
+            <Link
+              href="/contact"
+              className={buttonClass('outline-chalk', '!py-4 !px-7 text-xs')}
+            >
+              Schools &amp; Institutional Enquiries
+            </Link>
           </div>
         </div>
       </section>
 
+      {/* Accessible Gallery Lightbox Modal */}
+      {lightboxIdx !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={COMMUNITY_GALLERY[lightboxIdx].title}
+          className="fixed inset-0 z-[70] bg-ink/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+          onClick={() => setLightboxIdx(null)}
+        >
+          <div
+            className="relative max-w-5xl w-full space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between text-chalk">
+              <div>
+                <span className="text-[11px] font-mono uppercase tracking-widest text-gold">
+                  {COMMUNITY_GALLERY[lightboxIdx].label} • {lightboxIdx + 1} /{' '}
+                  {COMMUNITY_GALLERY.length}
+                </span>
+                <h3 className="display text-2xl uppercase text-white">
+                  {COMMUNITY_GALLERY[lightboxIdx].title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxIdx(null)}
+                aria-label="Close gallery lightbox"
+                className="p-2.5 rounded-full bg-white/10 hover:bg-gold hover:text-ink text-white transition-colors"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-ink-2 border border-white/15">
+              <Image
+                src={COMMUNITY_GALLERY[lightboxIdx].src}
+                alt={COMMUNITY_GALLERY[lightboxIdx].alt}
+                fill
+                sizes="90vw"
+                className="object-contain"
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <p className="text-xs sm:text-sm text-chalk/80 font-sans">
+                {COMMUNITY_GALLERY[lightboxIdx].alt}
+              </p>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  aria-label="Previous photograph"
+                  onClick={() =>
+                    setLightboxIdx(
+                      (lightboxIdx - 1 + COMMUNITY_GALLERY.length) % COMMUNITY_GALLERY.length
+                    )
+                  }
+                  className="p-2.5 rounded-full bg-white/10 hover:bg-gold hover:text-ink text-white transition-colors"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next photograph"
+                  onClick={() =>
+                    setLightboxIdx((lightboxIdx + 1) % COMMUNITY_GALLERY.length)
+                  }
+                  className="p-2.5 rounded-full bg-white/10 hover:bg-gold hover:text-ink text-white transition-colors"
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

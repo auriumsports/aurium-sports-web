@@ -88,7 +88,7 @@ export const playerProgrammes: PlayerProgramme[] = [
       'Joyful Ball Familiarity & Two-Footed Discovery',
       'Social Confidence, Sharing & Positive Teamwork',
     ],
-    image: '/images/camp.jpg',
+    image: '/images/curated/prog-little-ballers.webp',
     imageAlt:
       'Young children aged 3 to 5 enjoying Little Ballers movement and football mini-games at The Aurium Academy in Kathmandu',
     ctaLabel: 'Book a Spot',
@@ -159,7 +159,7 @@ export const playerProgrammes: PlayerProgramme[] = [
       '1v1 Confidence & Small-Sided Match Intelligence',
       'B.U.S.T. Breathing & Positive Emotional Regulation',
     ],
-    image: '/images/school.jpg',
+    image: '/images/curated/prog-academy-prep.webp',
     imageAlt:
       'Children aged 6 to 8 practicing ball mastery drills in the Academy Prep programme at Aurium Sports Kathmandu',
     ctaLabel: 'Book a Spot',
@@ -230,7 +230,7 @@ export const playerProgrammes: PlayerProgramme[] = [
       'Introduction to Positional Play & Spatial Scanning',
       'Teamwork, Leadership & NextSportz TPR Tracking',
     ],
-    image: '/images/academy.jpg',
+    image: '/images/curated/prog-foundation.webp',
     imageAlt:
       'Foundation squad players aged 9 to 12 training in positional passing drills at The Aurium Academy in Kathmandu Valley',
     ctaLabel: 'Book a Spot',
@@ -299,7 +299,7 @@ export const playerProgrammes: PlayerProgramme[] = [
       'Sports-Science Speed, Stamina & Injury Prevention',
       'Matchday Composure, Vocal Leadership & Resilience',
     ],
-    image: '/images/data-pitch.jpg',
+    image: '/images/curated/prog-youth-dev.webp',
     imageAlt:
       'Youth Development squad aged 13 to 16 in tactical match training at Aurium Sports Kathmandu',
     ctaLabel: 'Book a Spot',
@@ -363,7 +363,7 @@ export const playerProgrammes: PlayerProgramme[] = [
       'Box Command, Aerial Claiming & Defensive Organization',
       'Sweeper-Keeper Distribution & Pressure Reset Routines',
     ],
-    image: '/images/player-portrait.jpg',
+    image: '/images/curated/prog-goalkeeper.webp',
     imageAlt:
       'Youth goalkeeper training reflexes and box command at The Aurium Academy in Kathmandu',
     ctaLabel: 'Book a Spot',
@@ -432,7 +432,7 @@ export const playerProgrammes: PlayerProgramme[] = [
       'Self-Expression, Unshakeable Confidence & Vocal Leadership',
       'Direct Pathway to Dana Cup, Norway Cup & Yangshuo Cup Squads',
     ],
-    image: '/images/wellbeing.jpg',
+    image: '/images/curated/prog-girls.webp',
     imageAlt:
       'Girls football development squad training with certified coaches at Aurium Sports in Kathmandu Valley',
     ctaLabel: 'Book a Spot',
@@ -502,7 +502,7 @@ export const playerProgrammes: PlayerProgramme[] = [
       'Individualized Pacing (IDP) Suited to Each Child’s Growth Stage',
       'Priority Selection for Dana Cup, Norway Cup, Yangshuo Cup & Global Tours',
     ],
-    image: '/images/stadium-night.jpg',
+    image: '/images/curated/prog-elite.webp',
     imageAlt:
       'Aurium Sports Elite Invite-Only youth squad competing under floodlights at an international tournament',
     ctaLabel: 'Book Trial Spot',

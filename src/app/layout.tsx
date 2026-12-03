@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Anton, Fraunces } from "next/font/google";
+import { Barlow_Condensed, Manrope, Fraunces } from "next/font/google";
 import "./globals.css";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
@@ -17,15 +17,15 @@ import {
   getWebSiteSchema,
 } from "@/lib/schema";
 
-const inter = Inter({
-  variable: "--font-inter",
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
   display: "swap",
 });
 
-const anton = Anton({
-  weight: "400",
-  variable: "--font-anton",
+const barlowCondensed = Barlow_Condensed({
+  weight: ["600", "700", "800"],
+  variable: "--font-barlow",
   subsets: ["latin"],
   display: "swap",
 });
@@ -33,6 +33,7 @@ const anton = Anton({
 const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -107,7 +108,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${anton.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${manrope.variable} ${barlowCondensed.variable} ${fraunces.variable} h-full antialiased`}
     >
       <head>
         {/* Google Tag Manager (GTM-WN2PGNJH) */}

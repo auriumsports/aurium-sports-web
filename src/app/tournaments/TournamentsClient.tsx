@@ -651,7 +651,7 @@ export function TournamentsClient() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="relative aspect-[21/9] min-h-[320px] rounded-3xl overflow-hidden border border-ink/10 shadow-lg">
             <Image
-              src="/images/tournament.jpg"
+              src="/images/curated/intl-awards.webp"
               alt="Aurium team celebrating trophy win with gold confetti in Kathmandu"
               fill
               className="object-cover"

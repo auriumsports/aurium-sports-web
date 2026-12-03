@@ -24,8 +24,10 @@ type FilterTab = 'All' | 'Grassroots' | 'Core Academy' | 'Specialist' | 'Invite 
 
 export function PlayerProgrammesShowcase({
   showHeader = true,
+  showInternationalBanner = true,
 }: {
   showHeader?: boolean;
+  showInternationalBanner?: boolean;
 }) {
   const { openEnquiry } = useEnquiry();
   const [activeTab, setActiveTab] = useState<FilterTab>('All');
@@ -50,12 +52,12 @@ export function PlayerProgrammesShowcase({
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <div className="max-w-2xl space-y-3">
               <span className="eyebrow text-gold-deep">
-                The Aurium Academy • Player Pathways
+                03 / Player Development Pathways
               </span>
               <h2 className="display text-4xl sm:text-5xl lg:text-6xl uppercase text-ink">
-                Find Your Child’s{' '}
+                Every Player Has{' '}
                 <span className="accent font-serif italic normal-case text-gold-deep">
-                  Training Programme.
+                  A Pathway.
                 </span>
               </h2>
               <p className="text-muted font-sans text-sm sm:text-base leading-relaxed">
@@ -117,7 +119,7 @@ export function PlayerProgrammesShowcase({
                         alt={prog.imageAlt}
                         fill
                         sizes="(max-width: 1024px) 100vw, 45vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-700 opacity-85"
+                        className="object-cover object-top group-hover:scale-105 transition-transform duration-700 opacity-90"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-ink" />
                       <div className="absolute top-4 left-4 flex flex-wrap gap-2">
@@ -310,6 +312,7 @@ export function PlayerProgrammesShowcase({
         </div>
 
         {/* Global Tournament Exposure Strip (Dana Cup, Norway Cup, Yangshuo Cup, Gothia Cup) */}
+        {showInternationalBanner && (
         <div className="rounded-3xl bg-ink text-chalk p-8 sm:p-10 border border-white/10 shadow-xl space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
             <div className="space-y-1">
@@ -369,6 +372,7 @@ export function PlayerProgrammesShowcase({
             </Link>
           </div>
         </div>
+        )}
       </div>
     </section>
   );
