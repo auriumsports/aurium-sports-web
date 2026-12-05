@@ -1,0 +1,719 @@
+// ============================================================================
+// AURIUM SPORTS CMS — PRODUCTION POSTGRESQL SCHEMA (SUPABASE + PRISMA)
+// ============================================================================
+// Domains:
+//   1. Auth, RBAC & Audit Logs (6 models)
+//   2. Tournament Intelligence & Calendar (10 models)
+//   3. Advertisement & Campaign Management (6 models)
+//   4. Notice & Announcement Publishing (3 models)
+//   5. Shared Media Library (2 models)
+//   6. Publishing Approvals (1 model)
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum SportType {
+  FOOTBALL
+  FUTSAL
+}
+
+enum GenderScope {
+  BOYS
+  GIRLS
+  MIXED
+  BOYS_AND_GIRLS
+}
+
+enum EligibilityClass {
+  A // Verified international open registration
+  B // Verified international invitation-based participation
+  C // Confirmation required
+  D // Domestic-only (excluded from public international directory)
+  E // Insufficient evidence
+}
+
+enum EditionDateStatus {
+  CONFIRMED
+  EXPECTED
+  PROVISIONAL
+  HISTORICAL
+  NOT_ANNOUNCED
+}
+
+enum PublishStatus {
+  DRAFT
+  PENDING_APPROVAL
+  SCHEDULED
+  PUBLISHED
+  PAUSED
+  EXPIRED
+  ARCHIVED
+}
+
+enum PriorityLevel {
+  CRITICAL
+  HIGH
+  NORMAL
+  LOW
+}
+
+enum PopupFrequency {
+  ONCE_PER_SESSION
+  ONCE_PER_DAY
+  ONCE_PER_CAMPAIGN
+  EVERY_VISIT
+}
+
+enum PopupStyle {
+  IMAGE_ONLY
+  IMAGE_WITH_TEXT
+  IMAGE_WITH_CTA
+  TEXT_FIRST
+  FULL_WIDTH
+  COMPACT_MODAL
+}
+
+enum CreativeSlotType {
+  DESKTOP_BANNER
+  MOBILE_BANNER
+  SQUARE
+  PORTRAIT
+  POPUP_DESKTOP
+  POPUP_MOBILE
+  BACKGROUND
+  VIDEO
+  LOGO
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+  LOGO
+  DOCUMENT
+  BANNER_TEMPLATE
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// ============================================================================
+// 1. AUTHENTICATION, RBAC & AUDIT LOGS
+// ============================================================================
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  roles              UserRole[]
+  auditLogs          AuditLog[]
+  ownedCampaigns     Campaign[]
+  authoredNotices    Notice[]
+  uploadedMedia      MediaAsset[]
+  verifications      TournamentVerificationHistory[]
+  researchJobs       TournamentResearchJob[]
+  submittedApprovals ApprovalRequest[] @relation("ApprovalSubmitter")
+  reviewedApprovals  ApprovalRequest[] @relation("ApprovalReviewer")
+
+  @@map("users")
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  permissions RolePermission[]
+  users       UserRole[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  module      String
+  description String?
+
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorEmail String?
+  action     String
+  entityType String
+  entityId   String?
+  summary    String?
+  diffJson   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ============================================================================
+// 2. TOURNAMENT INTELLIGENCE & CALENDAR
+// ============================================================================
+
+model Tournament {
+  id                     String           @id @default(cuid())
+  tournamentCode         String           @unique // e.g. TRN-0001
+  name                   String
+  slug                   String           @unique
+  altName                String?
+  organizer              String
+  organizerType          String?
+  country                String
+  city                   String
+  regionState            String?
+  regionMacro            String
+  venue                  String?
+  venueAddress           String?
+  latitude               Float?
+  longitude              Float?
+  sport                  SportType        @default(FOOTBALL)
+  playingFormat          String
+  tournamentCategory     String?
+  ageRangeLabel          String?
+  genderScope            GenderScope      @default(BOYS_AND_GIRLS)
+  genderLabel            String?
+  recurrence             String?
+  minGuaranteedMatches   Int?
+  participatingTeamsNote String?
+  websiteUrl             String?
+  registrationUrl        String?
+  contactEmail           String?
+  contactPhone           String?
+  description            String?
+  internalNotes          String? // NEVER exposed to public APIs
+  classification         EligibilityClass @default(C)
+  suitabilityScore       Int              @default(0)
+  suitabilityBreakdown   Json?
+  suitabilityRationale   String?
+  publishStatus          PublishStatus    @default(DRAFT)
+  isFeatured             Boolean          @default(false)
+  isAuriumOfficial       Boolean          @default(false) // Must only be true if Aurium is actual organizer
+  logoAssetId            String?
+  lastVerifiedAt         DateTime?
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+
+  logoAsset           MediaAsset?                     @relation("TournamentLogo", fields: [logoAssetId], references: [id], onDelete: SetNull)
+  editions            TournamentEdition[]
+  eligibility         TournamentEligibility?
+  sources             TournamentSource[]
+  verificationHistory TournamentVerificationHistory[]
+
+  @@index([country])
+  @@index([regionMacro])
+  @@index([sport])
+  @@index([classification, publishStatus])
+  @@map("tournaments")
+}
+
+model TournamentEdition {
+  id                  String            @id @default(cuid())
+  editionCode         String?           @unique // e.g. ED-TRN-0001-2027
+  tournamentId        String
+  editionYear         Int
+  slug                String            @unique // e.g. dana-cup-2027
+  startDate           DateTime?
+  endDate             DateTime?
+  registrationOpenAt  DateTime?
+  registrationCloseAt DateTime?
+  arrivalDate         DateTime?
+  departureDate       DateTime?
+  dateStatus          EditionDateStatus @default(NOT_ANNOUNCED)
+  locationLabel       String?
+  venueDetails        String?
+  timezone            String            @default("UTC")
+  officialPortalUrl   String?
+  isCurrent           Boolean           @default(false)
+  lastVerifiedAt      DateTime?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  tournament  Tournament           @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  categories  TournamentCategory[]
+  rules       TournamentRule?
+  itinerary   TournamentItinerary?
+  finances    TournamentFinance[]
+
+  // Never overwrite historical editions: each (tournamentId, editionYear) is distinct
+  @@unique([tournamentId, editionYear])
+  @@index([editionYear, dateStatus])
+  @@index([startDate])
+  @@map("tournament_editions")
+}
+
+model TournamentCategory {
+  id                    String  @id @default(cuid())
+  categoryCode          String?
+  editionId             String
+  ageGroup              String // e.g. U12, U13-U14
+  gender                String // Boys, Girls, Mixed
+  birthYearCutoff       String?
+  playingFormat         String?
+  minSquadSize          Int?
+  maxSquadSize          Int?
+  squadSizeNote         String?
+  eligibilityConditions String?
+
+  edition TournamentEdition @relation(fields: [editionId], references: [id], onDelete: Cascade)
+
+  @@index([editionId])
+  @@index([ageGroup, gender])
+  @@map("tournament_categories")
+}
+
+model TournamentRule {
+  id                 String  @id @default(cuid())
+  editionId          String  @unique
+  ballSize           String?
+  matchDuration      String?
+  pitchSurface       String?
+  pitchDimensions    String?
+  substitutionPolicy String?
+  tournamentStructure String?
+  competitionRules   String?
+  verificationStatus String?
+  officialRulesUrl   String?
+
+  edition TournamentEdition @relation(fields: [editionId], references: [id], onDelete: Cascade)
+
+  @@map("tournament_rules")
+}
+
+model TournamentItinerary {
+  id               String  @id @default(cuid())
+  editionId        String  @unique
+  nearestAirport   String?
+  typicalDuration  String?
+  openingCeremony  String?
+  finalDayNotes    String?
+  scheduleNotes    String?
+  sourceType       String?
+
+  edition TournamentEdition @relation(fields: [editionId], references: [id], onDelete: Cascade)
+
+  @@map("tournament_itineraries")
+}
+
+model TournamentFinance {
+  id                 String    @id @default(cuid())
+  costCode           String?
+  editionId          String
+  costType           String // Team Registration, School Accommodation, Hotel Package, etc.
+  description        String?
+  amount             Float? // Null when NOT PUBLISHED
+  currency           String    @default("USD")
+  priceUnit          String? // Per Team, Per Person
+  isOfficialFee      Boolean   @default(true) // Strictly distinguishes official vs estimate
+  includedServices   String?
+  excludedServices   String?
+  paymentDeadline    String?
+  cancellationPolicy String?
+  sourceUrl          String?
+  verificationStatus String?
+  lastVerifiedAt     DateTime?
+
+  edition TournamentEdition @relation(fields: [editionId], references: [id], onDelete: Cascade)
+
+  @@index([editionId])
+  @@map("tournament_finances")
+}
+
+model TournamentEligibility {
+  id                    String           @id @default(cuid())
+  tournamentId          String           @unique
+  classification        EligibilityClass @default(C)
+  internationalAccepted Boolean          @default(true)
+  entryMode             String? // Open Registration / Invitation Only
+  countriesRepresented  String?
+  teamRequirements      String?
+  visaInvitationSupport String?
+  travelSupportNotes    String?
+  evidenceDescription   String?
+  evidenceUrl           String?
+  evidenceLevel         String?
+  confidence            String? // HIGH, MEDIUM, LOW
+  verifiedAt            DateTime?
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+
+  @@map("tournament_eligibility")
+}
+
+model TournamentSource {
+  id                String    @id @default(cuid())
+  tournamentId      String
+  sourceName        String
+  url               String
+  sourceType        String?
+  language          String?   @default("English")
+  informationNotes  String?
+  reliabilityRating String? // HIGH, MEDIUM, LOW
+  lastAccessedAt    DateTime?
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+
+  @@index([tournamentId])
+  @@map("tournament_sources")
+}
+
+model TournamentVerificationHistory {
+  id             String           @id @default(cuid())
+  tournamentId   String
+  reviewedById   String?
+  previousClass  EligibilityClass?
+  newClass       EligibilityClass
+  previousStatus PublishStatus?
+  newStatus      PublishStatus
+  notes          String?
+  createdAt      DateTime         @default(now())
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  reviewedBy User?      @relation(fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([tournamentId, createdAt])
+  @@map("tournament_verification_history")
+}
+
+model TournamentResearchJob {
+  id              String   @id @default(cuid())
+  requestedById   String?
+  provider        String   @default("manual_or_api")
+  filtersJson     Json
+  status          String   @default("QUEUED") // QUEUED, RUNNING, REVIEW_READY, COMPLETED, FAILED
+  discoveredCount Int      @default(0)
+  duplicateCount  Int      @default(0)
+  reviewQueueJson Json? // Proposed new/changed records with field-level diffs
+  searchLogsJson  Json?
+  errorLogsJson   Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  requestedBy User? @relation(fields: [requestedById], references: [id], onDelete: SetNull)
+
+  @@map("tournament_research_jobs")
+}
+
+// ============================================================================
+// 3. ADVERTISEMENT & CAMPAIGN MANAGEMENT
+// ============================================================================
+
+model CampaignCategory {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  description String?
+  isDefault   Boolean    @default(false)
+  campaigns   Campaign[]
+
+  @@map("campaign_categories")
+}
+
+model Campaign {
+  id               String        @id @default(cuid())
+  name             String
+  referenceCode    String        @unique
+  categoryId       String
+  campaignType     String        @default("PROMOTIONAL")
+  objective        String?
+  shortDescription String?
+  fullDescription  String?
+  headline         String
+  subheadline      String?
+  supportingText   String?
+  ctaText          String?
+  ctaUrl           String?
+  secondaryCtaText String?
+  secondaryCtaUrl  String?
+  disclaimer       String?
+  targetAudience   String?
+  priority         PriorityLevel @default(NORMAL)
+  status           PublishStatus @default(DRAFT)
+  startAt          DateTime?
+  endAt            DateTime?
+  timezone         String        @default("Asia/Kathmandu")
+  internalNotes    String?
+  ownerId          String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  category   CampaignCategory    @relation(fields: [categoryId], references: [id])
+  owner      User?               @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  creatives  CampaignCreative[]
+  placements CampaignPlacement[]
+  analytics  CampaignAnalytic[]
+
+  @@index([status, startAt, endAt])
+  @@index([priority])
+  @@map("campaigns")
+}
+
+model CampaignCreative {
+  id           String           @id @default(cuid())
+  campaignId   String
+  slotType     CreativeSlotType
+  mediaAssetId String
+  altText      String?
+
+  campaign   Campaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  mediaAsset MediaAsset @relation(fields: [mediaAssetId], references: [id])
+
+  @@unique([campaignId, slotType])
+  @@map("campaign_creatives")
+}
+
+model WebsitePlacement {
+  id                  String   @id @default(cuid())
+  code                String   @unique // PLACEMENT_A .. PLACEMENT_J
+  name                String
+  websiteLocation     String
+  recommendedRatio    String
+  recommendedDims     String
+  supportsDesktop     Boolean  @default(true)
+  supportsMobile      Boolean  @default(true)
+  supportsRotation    Boolean  @default(false)
+  maxConcurrentActive Int      @default(1)
+  description         String?
+
+  campaignPlacements CampaignPlacement[]
+  noticePlacements   NoticePlacement[]
+  analytics          CampaignAnalytic[]
+
+  @@map("website_placements")
+}
+
+model CampaignPlacement {
+  id              String         @id @default(cuid())
+  campaignId      String
+  placementId     String
+  displayOrder    Int            @default(0)
+  isActive        Boolean        @default(true)
+  targetPagesJson Json? // e.g. ["/", "/programs", "/tournaments"]
+  popupStyle      PopupStyle?    @default(IMAGE_WITH_CTA)
+  popupDelaySec   Int            @default(4)
+  popupFrequency  PopupFrequency @default(ONCE_PER_DAY)
+  showCloseButton Boolean        @default(true)
+  showOverlay     Boolean        @default(true)
+  badgeText       String?
+  createdAt       DateTime       @default(now())
+
+  campaign  Campaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  placement WebsitePlacement @relation(fields: [placementId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, placementId])
+  @@index([placementId, isActive])
+  @@map("campaign_placements")
+}
+
+model CampaignAnalytic {
+  id                String   @id @default(cuid())
+  campaignId        String
+  placementId       String?
+  date              DateTime @db.Date
+  deviceCategory    String   @default("desktop") // desktop, mobile, tablet
+  pagePath          String   @default("/")
+  impressions       Int      @default(0)
+  uniqueImpressions Int      @default(0)
+  clicks            Int      @default(0)
+  ctaClicks         Int      @default(0)
+  popupDismissals   Int      @default(0)
+  attributedLeads   Int      @default(0) // ONLY incremented on verified form submission
+
+  campaign  Campaign          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  placement WebsitePlacement? @relation(fields: [placementId], references: [id], onDelete: SetNull)
+
+  @@unique([campaignId, placementId, date, deviceCategory, pagePath])
+  @@index([date])
+  @@map("campaign_analytics")
+}
+
+// ============================================================================
+// 4. NOTICE & ANNOUNCEMENT PUBLISHING
+// ============================================================================
+
+model NoticeCategory {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  isDefault Boolean  @default(false)
+  notices   Notice[]
+
+  @@map("notice_categories")
+}
+
+model Notice {
+  id                String        @id @default(cuid())
+  title             String
+  slug              String        @unique
+  summary           String
+  content           String
+  categoryId        String
+  coverAssetId      String?
+  attachmentAssetId String?
+  ctaText           String?
+  ctaUrl            String?
+  priority          PriorityLevel @default(NORMAL)
+  isUrgent          Boolean       @default(false)
+  isFeatured        Boolean       @default(false)
+  showInPopup       Boolean       @default(false)
+  showInStrip       Boolean       @default(false)
+  showInBanner      Boolean       @default(false)
+  showOnBoard       Boolean       @default(true)
+  targetPagesJson   Json?
+  status            PublishStatus @default(DRAFT)
+  publishAt         DateTime?
+  expireAt          DateTime?
+  timezone          String        @default("Asia/Kathmandu")
+  authorId          String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  category        NoticeCategory    @relation(fields: [categoryId], references: [id])
+  coverAsset      MediaAsset?       @relation("NoticeCover", fields: [coverAssetId], references: [id], onDelete: SetNull)
+  attachmentAsset MediaAsset?       @relation("NoticeAttachment", fields: [attachmentAssetId], references: [id], onDelete: SetNull)
+  author          User?             @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  placements      NoticePlacement[]
+
+  @@index([status, publishAt, expireAt])
+  @@index([isFeatured, isUrgent])
+  @@map("notices")
+}
+
+model NoticePlacement {
+  id             String         @id @default(cuid())
+  noticeId       String
+  placementId    String
+  popupDelaySec  Int            @default(4)
+  popupFrequency PopupFrequency @default(ONCE_PER_DAY)
+  isActive       Boolean        @default(true)
+
+  notice    Notice           @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  placement WebsitePlacement @relation(fields: [placementId], references: [id], onDelete: Cascade)
+
+  @@unique([noticeId, placementId])
+  @@map("notice_placements")
+}
+
+// ============================================================================
+// 5. SHARED MEDIA LIBRARY
+// ============================================================================
+
+model MediaAsset {
+  id           String    @id @default(cuid())
+  filename     String
+  storagePath  String
+  url          String
+  mimeType     String
+  kind         MediaKind @default(IMAGE)
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  category     String?
+  tags         String[]  @default([])
+  altText      String?
+  caption      String?
+  uploadedById String?
+  createdAt    DateTime  @default(now())
+
+  uploadedBy        User?              @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  usages            MediaUsage[]
+  campaignCreatives CampaignCreative[]
+  tournamentLogos   Tournament[]       @relation("TournamentLogo")
+  noticeCovers      Notice[]           @relation("NoticeCover")
+  noticeAttachments Notice[]           @relation("NoticeAttachment")
+
+  @@index([kind, category])
+  @@map("media_assets")
+}
+
+model MediaUsage {
+  id         String @id @default(cuid())
+  assetId    String
+  entityType String // CAMPAIGN, NOTICE, TOURNAMENT, PAGE
+  entityId   String
+  fieldName  String
+
+  asset MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([assetId, entityType, entityId, fieldName])
+  @@map("media_usage")
+}
+
+// ============================================================================
+// 6. PUBLISHING APPROVALS
+// ============================================================================
+
+model ApprovalRequest {
+  id            String         @id @default(cuid())
+  entityType    String // TOURNAMENT, CAMPAIGN, NOTICE
+  entityId      String
+  submittedById String
+  reviewerId    String?
+  status        ApprovalStatus @default(PENDING)
+  notes         String?
+  createdAt     DateTime       @default(now())
+  resolvedAt    DateTime?
+
+  submittedBy User  @relation("ApprovalSubmitter", fields: [submittedById], references: [id], onDelete: Cascade)
+  reviewer    User? @relation("ApprovalReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([status, entityType])
+  @@map("approval_requests")
+}

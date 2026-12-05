@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { MainWrapper } from "@/components/MainWrapper";
 import { EnquiryProvider } from "@/components/EnquiryContext";
 import { EnquiryModal } from "@/components/EnquiryModal";
+import { GlobalCmsPlacements } from "@/components/GlobalCmsPlacements";
 import GoogleAnalytics, {
   GTM_ID,
   GA_MEASUREMENT_ID,
@@ -180,6 +181,7 @@ gtag('config', '${GA_MEASUREMENT_ID}', {
           </MainWrapper>
           <Footer />
           <EnquiryModal />
+          <GlobalCmsPlacements />
         </EnquiryProvider>
       </body>
     </html>

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import { useEnquiry } from '@/components/EnquiryContext';
+import { PublishedInternationalTournaments } from '@/components/PublishedInternationalTournaments';
 import { buttonClass } from '@/lib/ui';
 
 const titanSpace = Space_Grotesk({
@@ -806,6 +807,9 @@ export function TournamentsClient() {
           </div>
         </div>
       </section>
+
+      {/* Selectively Published International Opportunities (Admin-Controlled) */}
+      <PublishedInternationalTournaments />
 
       {/* Bottom Tournament Registration Call to Action */}
       <section className="py-20 bg-white text-ink">

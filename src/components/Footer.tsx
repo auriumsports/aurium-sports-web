@@ -19,7 +19,7 @@ import { Mail, MapPin, Phone, ArrowUpRight } from 'lucide-react';
 export function Footer() {
   const { openEnquiry } = useEnquiry();
   const pathname = usePathname();
-  if (pathname?.startsWith('/aic-titans-cup')) {
+  if (pathname?.startsWith('/aic-titans-cup') || pathname?.startsWith('/admin')) {
     return null;
   }
 

@@ -47,7 +47,7 @@ export function Navigation() {
     setMobileProgrammesOpen(false);
   }
 
-  if (pathname?.startsWith('/aic-titans-cup')) {
+  if (pathname?.startsWith('/aic-titans-cup') || pathname?.startsWith('/admin')) {
     return null;
   }
 
