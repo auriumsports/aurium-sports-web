@@ -24,8 +24,20 @@ export function Footer() {
   }
 
   return (
-    <footer className="bg-ink text-chalk border-t border-white/10 pt-16 pb-12 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer className="relative bg-ink text-chalk border-t border-white/10 pt-20 pb-0 overflow-hidden">
+      {/* Full-Bleed Atmospheric Pitch Photograph Background */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <Image
+          src="/images/curated/coaching-gk-highclaim.webp"
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover object-[50%_75%] opacity-40"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-ink via-ink/92 to-ink/60" />
+      </div>
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Top Banner / Callout */}
         <div className="bg-gradient-to-r from-ink-2 to-ink-3 border border-white/10 rounded-3xl p-8 md:p-12 mb-16 relative overflow-hidden">
@@ -240,7 +252,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-chalk/50 gap-4">
+        <div className="pt-8 pb-6 flex flex-col sm:flex-row items-center justify-between text-xs text-chalk/70 gap-4">
           <p>© {new Date().getFullYear()} {site.legalName}. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <Link href="/about" className="hover:text-chalk transition-colors">About</Link>
@@ -254,6 +266,16 @@ export function Footer() {
           </div>
         </div>
 
+      </div>
+
+      {/* Monumental Edge-to-Edge Brand Wordmark */}
+      <div
+        aria-hidden="true"
+        className="relative z-10 w-full overflow-hidden select-none pt-4 sm:pt-8 leading-none text-center"
+      >
+        <div className="display text-[clamp(3.6rem,15.5vw,14rem)] leading-[0.82] tracking-tight text-white/90 uppercase whitespace-nowrap translate-y-[10%]">
+          AURIUM <span className="text-gold">SPORTS</span>
+        </div>
       </div>
     </footer>
   );

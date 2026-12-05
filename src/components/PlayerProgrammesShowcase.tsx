@@ -16,6 +16,8 @@ import {
   Calendar,
   Sparkles,
   ArrowRight,
+  ChevronRight,
+  Users,
   Globe,
   ShieldCheck,
 } from 'lucide-react';
@@ -207,104 +209,85 @@ export function PlayerProgrammesShowcase({
                     </div>
                   </div>
                 ) : (
-                  /* Standard Age-Group / Specialist Programme Card */
-                  <>
-                    <div>
-                      {/* Image Header */}
-                      <div className="relative h-52 w-full bg-ink overflow-hidden">
+                  /* Airy, Scannable Age-Group / Specialist Programme Card */
+                  <div className="p-4 sm:p-5 flex flex-col justify-between h-full gap-5">
+                    <div className="space-y-4">
+                      {/* Framed Rounded Photo with Minimal Dot Pill */}
+                      <div className="relative aspect-[16/10] w-full rounded-2xl bg-ink overflow-hidden">
                         <Image
                           src={prog.image}
                           alt={prog.imageAlt}
                           fill
                           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          className="object-cover group-hover:scale-105 transition-transform duration-700 opacity-85 group-hover:opacity-100"
+                          className="object-cover object-top group-hover:scale-105 transition-transform duration-700"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
-
-                        {/* Age Badge Top Left */}
-                        <div className="absolute top-4 left-4">
-                          <span className="px-3.5 py-1.5 rounded-full bg-gold text-ink font-mono text-xs font-bold uppercase tracking-wider shadow-md">
-                            {prog.ageBadge}
-                          </span>
-                        </div>
-
-                        {/* Category Pill Top Right */}
-                        <div className="absolute top-4 right-4">
-                          <span className="px-3 py-1 rounded-full bg-ink/85 backdrop-blur-md text-chalk border border-white/15 font-mono text-[10px] uppercase tracking-wider font-semibold">
+                        <div className="absolute top-3 left-3">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-ink text-[11px] font-semibold shadow-sm">
+                            <span className="w-1.5 h-1.5 rounded-full bg-gold" />
                             {prog.category}
                           </span>
                         </div>
-
-                        {/* Duration & Frequency Bar at Bottom of Image */}
-                        <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[11px] font-mono text-chalk/90">
-                          <span className="inline-flex items-center gap-1 bg-ink/75 backdrop-blur-sm px-2.5 py-1 rounded-md">
-                            <Clock size={12} className="text-gold" /> {prog.duration}
-                          </span>
-                          <span className="inline-flex items-center gap-1 bg-ink/75 backdrop-blur-sm px-2.5 py-1 rounded-md">
-                            <Calendar size={12} className="text-gold" /> {prog.frequency}
-                          </span>
-                        </div>
                       </div>
 
-                      {/* Card Body */}
-                      <div className="p-6 sm:p-7 space-y-4">
-                        <div>
-                          <h3 className="display text-3xl uppercase text-ink group-hover:text-gold-deep transition-colors">
-                            <Link href={`/programs/${prog.id}`}>
-                              {prog.name}
-                            </Link>
-                          </h3>
-                          <p className="text-sm font-serif italic text-gold-deep mt-1">
-                            {prog.tagline}
-                          </p>
-                        </div>
-
-                        <p className="text-sm text-muted font-sans leading-relaxed">
+                      {/* Title + Concise Overview */}
+                      <div className="px-1 space-y-2">
+                        <h3 className="display text-3xl uppercase text-ink group-hover:text-gold-deep transition-colors">
+                          <Link href={`/programs/${prog.id}`}>
+                            {prog.name}
+                          </Link>
+                        </h3>
+                        <p className="text-sm text-muted font-sans leading-relaxed line-clamp-3">
                           {prog.overview}
                         </p>
-
-                        {/* 3 Outcomes */}
-                        <div className="pt-3.5 border-t border-ink/10 space-y-2.5">
-                          <div className="text-[11px] font-mono uppercase tracking-widest text-ink/70 font-bold">
-                            Key Learning Outcomes:
-                          </div>
-                          {prog.outcomes.map((outcome) => (
-                            <div
-                              key={outcome}
-                              className="flex items-start gap-2.5 text-xs sm:text-[13px] text-ink/90 font-sans leading-snug"
-                            >
-                              <CheckCircle2
-                                size={15}
-                                className="text-gold-deep shrink-0 mt-0.5"
-                              />
-                              <span>{outcome}</span>
-                            </div>
-                          ))}
-                        </div>
                       </div>
                     </div>
 
-                    {/* Card Footer CTAs: Book a Spot + Learn More */}
-                    <div className="p-6 pt-0 mt-2 flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          trackEnrollmentClick(prog.id);
-                          openEnquiry('register', 'academy', prog.enquiryOption);
-                        }}
-                        className="flex-1 py-3.5 px-5 rounded-full bg-gold hover:bg-ink text-ink hover:text-gold font-bold text-xs uppercase tracking-wider transition-all shadow-sm flex items-center justify-center gap-1.5"
-                      >
-                        {prog.ctaLabel} <ArrowRight size={14} />
-                      </button>
+                    {/* Clean 3-Column Metadata Strip + Equal-Width Dual Pill CTAs */}
+                    <div className="space-y-4 px-1">
+                      <div className="grid grid-cols-3 divide-x divide-ink/10 border-y border-ink/10 py-3 text-[11px] font-sans text-ink/80">
+                        <div className="flex items-center gap-1.5 pr-2 truncate">
+                          <Users size={13} className="text-gold-deep shrink-0" />
+                          <span className="truncate font-semibold">
+                            {prog.ageBadge.replace(/^Ages:\s*/i, '')}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 px-2 truncate">
+                          <Clock size={13} className="text-gold-deep shrink-0" />
+                          <span className="truncate">{prog.duration}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 pl-2 truncate">
+                          <Calendar size={13} className="text-gold-deep shrink-0" />
+                          <span className="truncate">{prog.frequency}</span>
+                        </div>
+                      </div>
 
-                      <Link
-                        href={`/programs/${prog.id}`}
-                        className="py-3.5 px-4 rounded-full border border-ink/15 hover:border-ink text-ink font-bold text-xs uppercase tracking-wider transition-all"
-                      >
-                        Syllabus
-                      </Link>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            trackEnrollmentClick(prog.id);
+                            openEnquiry('register', 'academy', prog.enquiryOption);
+                          }}
+                          className="group/btn inline-flex items-center justify-between gap-2 pl-4 pr-2 py-2.5 rounded-full bg-gold hover:bg-ink text-ink hover:text-gold font-bold text-xs transition-all shadow-sm"
+                        >
+                          <span className="truncate">Book a Trial</span>
+                          <span className="w-6 h-6 rounded-full bg-ink/10 group-hover/btn:bg-gold/20 flex items-center justify-center shrink-0">
+                            <ChevronRight size={14} />
+                          </span>
+                        </button>
+
+                        <Link
+                          href={`/programs/${prog.id}`}
+                          className="group/link inline-flex items-center justify-between gap-2 pl-4 pr-2 py-2.5 rounded-full bg-chalk hover:bg-ink hover:text-chalk text-ink font-bold text-xs border border-ink/10 transition-all"
+                        >
+                          <span className="truncate">View Syllabus</span>
+                          <span className="w-6 h-6 rounded-full bg-ink/5 group-hover/link:bg-white/15 flex items-center justify-center shrink-0">
+                            <ChevronRight size={14} />
+                          </span>
+                        </Link>
+                      </div>
                     </div>
-                  </>
+                  </div>
                 )}
               </div>
             );

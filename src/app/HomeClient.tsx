@@ -207,10 +207,10 @@ export function HomeClient({ faqs }: { faqs: FAQItem[] }) {
             priority
             className="object-cover object-[58%_24%] scale-[1.01]"
           />
-          {/* Editorial cinematic scrim — preserves subject clarity while guaranteeing WCAG AA text contrast */}
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/45" />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/45 to-transparent" />
-          <PitchLinesBackdrop className="text-chalk" opacity={0.05} />
+          {/* Daylight-balanced editorial scrim — lets the real footballer & green pitch breathe while keeping WCAG AA headline contrast */}
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/25 to-ink/45" />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/35 to-transparent" />
+          <PitchLinesBackdrop className="text-chalk" opacity={0.04} />
         </div>
 
         {/* Hero Copy & CTAs */}
@@ -564,66 +564,145 @@ export function HomeClient({ faqs }: { faqs: FAQItem[] }) {
             </Reveal>
           </div>
 
-          {/* Interactive Cinematic Tournament Viewer */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            <div className="lg:col-span-8 relative rounded-3xl overflow-hidden border border-white/15 bg-ink-2 aspect-[16/10] shadow-2xl">
-              <Image
-                key={currentIntl.src}
-                src={currentIntl.src}
-                alt={currentIntl.alt}
-                fill
-                sizes="(max-width: 1024px) 100vw, 66vw"
-                className="object-cover object-center transition-opacity duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent" />
-              <div className="absolute bottom-6 left-6 right-6 space-y-2">
-                <span className="inline-block px-3 py-1 rounded-full bg-gold text-ink font-mono text-[10px] font-bold uppercase tracking-widest">
-                  {currentIntl.tag}
-                </span>
-                <h3 className="display text-2xl sm:text-3xl uppercase text-white">
-                  {currentIntl.title}
-                </h3>
-                <p className="text-sm text-chalk/85 font-sans max-w-xl">
-                  {currentIntl.caption}
-                </p>
-              </div>
-            </div>
-
-            <div className="lg:col-span-4 flex flex-col justify-between gap-4">
-              <div className="grid grid-cols-2 lg:grid-cols-1 gap-3">
-                {INTERNATIONAL_MOMENTS.map((item, idx) => (
-                  <button
-                    key={item.src}
-                    type="button"
-                    onClick={() => setActiveIntl(idx)}
-                    className={`text-left p-4 rounded-2xl border transition-all flex items-center gap-4 ${
-                      activeIntl === idx
-                        ? 'bg-white/10 border-gold text-white shadow-lg'
-                        : 'bg-white/[0.03] border-white/10 text-chalk/70 hover:bg-white/[0.07] hover:text-white'
-                    }`}
-                  >
-                    <div className="relative w-16 h-12 rounded-xl overflow-hidden shrink-0 bg-ink-3">
+          {/* Center-Focused Peeking International Carousel */}
+          <div className="relative">
+            <div className="relative flex items-center justify-center gap-4 lg:gap-6">
+              {/* Previous Peeking Slide (Desktop) */}
+              {(() => {
+                const prevIdx =
+                  (activeIntl - 1 + INTERNATIONAL_MOMENTS.length) %
+                  INTERNATIONAL_MOMENTS.length;
+                const nextIdx = (activeIntl + 1) % INTERNATIONAL_MOMENTS.length;
+                const prevItem = INTERNATIONAL_MOMENTS[prevIdx];
+                const nextItem = INTERNATIONAL_MOMENTS[nextIdx];
+                return (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setActiveIntl(prevIdx)}
+                      aria-label={`View previous slide: ${prevItem.title}`}
+                      className="hidden lg:block relative w-1/5 aspect-[4/3] rounded-2xl overflow-hidden border border-white/10 opacity-45 hover:opacity-75 transition-all shrink-0 cursor-pointer"
+                    >
                       <Image
-                        src={item.src}
+                        src={prevItem.src}
                         alt=""
                         fill
-                        sizes="64px"
+                        sizes="20vw"
                         className="object-cover"
                       />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-[10px] font-mono uppercase tracking-widest text-gold">
-                        {item.tag}
+                      <div className="absolute inset-0 bg-ink/35" />
+                    </button>
+
+                    {/* Left Arrow */}
+                    <button
+                      type="button"
+                      onClick={() => setActiveIntl(prevIdx)}
+                      aria-label="Previous international moment"
+                      className="hidden sm:flex w-11 h-11 rounded-full bg-gold hover:bg-chalk text-ink items-center justify-center shadow-lg transition-transform active:scale-95 shrink-0"
+                    >
+                      <ChevronLeft size={20} />
+                    </button>
+
+                    {/* Center Active Slide */}
+                    <div className="relative w-full lg:w-[62%] aspect-[16/10] rounded-3xl overflow-hidden border border-white/15 bg-ink-2 shadow-2xl shrink-0">
+                      <Image
+                        key={currentIntl.src}
+                        src={currentIntl.src}
+                        alt={currentIntl.alt}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 62vw"
+                        className="object-cover object-center transition-opacity duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent" />
+                      <div className="absolute top-4 left-4">
+                        <span className="inline-block px-3.5 py-1.5 rounded-full bg-gold text-ink font-mono text-[10px] font-bold uppercase tracking-widest shadow-md">
+                          {currentIntl.tag}
+                        </span>
                       </div>
-                      <div className="font-display text-base uppercase truncate">
-                        {item.title}
-                      </div>
                     </div>
-                  </button>
-                ))}
+
+                    {/* Right Arrow */}
+                    <button
+                      type="button"
+                      onClick={() => setActiveIntl(nextIdx)}
+                      aria-label="Next international moment"
+                      className="hidden sm:flex w-11 h-11 rounded-full bg-gold hover:bg-chalk text-ink items-center justify-center shadow-lg transition-transform active:scale-95 shrink-0"
+                    >
+                      <ChevronRight size={20} />
+                    </button>
+
+                    {/* Next Peeking Slide (Desktop) */}
+                    <button
+                      type="button"
+                      onClick={() => setActiveIntl(nextIdx)}
+                      aria-label={`View next slide: ${nextItem.title}`}
+                      className="hidden lg:block relative w-1/5 aspect-[4/3] rounded-2xl overflow-hidden border border-white/10 opacity-45 hover:opacity-75 transition-all shrink-0 cursor-pointer"
+                    >
+                      <Image
+                        src={nextItem.src}
+                        alt=""
+                        fill
+                        sizes="20vw"
+                        className="object-cover"
+                      />
+                      <div className="absolute inset-0 bg-ink/35" />
+                    </button>
+                  </>
+                );
+              })()}
+            </div>
+
+            {/* Centered Caption, Mobile Controls, Slide Dots & CTA */}
+            <div className="mt-8 max-w-2xl mx-auto text-center space-y-4">
+              <div className="flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveIntl(
+                      (activeIntl - 1 + INTERNATIONAL_MOMENTS.length) %
+                        INTERNATIONAL_MOMENTS.length
+                    )
+                  }
+                  aria-label="Previous slide"
+                  className="sm:hidden w-9 h-9 rounded-full bg-gold text-ink flex items-center justify-center"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <div className="flex items-center gap-2">
+                  {INTERNATIONAL_MOMENTS.map((item, idx) => (
+                    <button
+                      key={item.src}
+                      type="button"
+                      onClick={() => setActiveIntl(idx)}
+                      aria-label={`Go to slide ${idx + 1}: ${item.title}`}
+                      className={`h-2 rounded-full transition-all ${
+                        activeIntl === idx
+                          ? 'w-8 bg-gold'
+                          : 'w-2 bg-white/25 hover:bg-white/50'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveIntl((activeIntl + 1) % INTERNATIONAL_MOMENTS.length)
+                  }
+                  aria-label="Next slide"
+                  className="sm:hidden w-9 h-9 rounded-full bg-gold text-ink flex items-center justify-center"
+                >
+                  <ChevronRight size={16} />
+                </button>
               </div>
 
-              <div className="flex flex-wrap gap-3 pt-2">
+              <h3 className="display text-3xl sm:text-4xl uppercase text-white">
+                {currentIntl.title}
+              </h3>
+              <p className="text-sm sm:text-base text-chalk/80 font-sans leading-relaxed">
+                {currentIntl.caption}
+              </p>
+
+              <div className="pt-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -639,7 +718,7 @@ export function HomeClient({ faqs }: { faqs: FAQItem[] }) {
                       'International Tournament Selection Trials'
                     );
                   }}
-                  className={buttonClass('gold', 'w-full !py-3.5 text-xs')}
+                  className={buttonClass('gold', '!py-3.5 !px-8 text-xs')}
                 >
                   Enquire About International Pathways <ArrowRight size={14} />
                 </button>
