@@ -7,23 +7,29 @@ export const site = {
   legalName: "Aurium Academy Pvt. Ltd.",
   tagline: "Building more than footballers.",
   description:
-    "Aurium Sports is a Nepal-based football and youth development organization working across grassroots football, academy training, school programs, tournaments, international exposure and sport-led community development.",
+    "Aurium Sports (The Aurium Academy) is a Nepal-based football and youth development organization working across grassroots football (ages 3–16), girls' development, school PE/ECA programs, tournaments, international exposure and sport-led mental wellbeing.",
   url: "https://www.auriumsports.com",
-  address: "House No. 41/11 Ka, Matakumari Marg, Baneshwor Height, Kathmandu, Nepal",
+  alternateDomains: [
+    "https://auriumsports.com",
+    "https://theauriumacademy.com",
+  ],
+  address: "House No. 41/11 Ka, Matakumari Marg, Baneshwor Height, Kathmandu, Bagmati Province, Nepal",
   mapQuery: "Matakumari Marg, Baneshwor Height, Kathmandu, Nepal",
-  phones: ["9828978044"],
-  phone: "9828978044",
+  phones: ["+977-9828978044"],
+  phone: "+977-9828978044",
   // WhatsApp needs the full international number without "+" or spaces.
   whatsapp: "9779828978044",
   email: "auriumsports@gmail.com",
+  secondaryEmail: "inquiry@theauriumacademy.com",
   emails: {
     register: "auriumsports@gmail.com",
-    inquiry: "auriumsports@gmail.com",
+    inquiry: "inquiry@theauriumacademy.com",
   },
   instagram: "https://www.instagram.com/auriumsports/",
   facebook: "https://www.facebook.com/auriumsports/",
   tiktok: "https://www.tiktok.com/@auriumsports",
   googleReviewUrl: "https://g.page/r/CZ8XbZDAyw6pEAE/review",
+  osmUrl: "https://www.openstreetmap.org/?mlat=27.6915&mlon=85.3340#map=17/27.6915/85.3340",
   socialHandle: "@auriumsports",
   socials: [
     {

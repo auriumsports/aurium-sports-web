@@ -272,7 +272,7 @@ export function ContactClient() {
                     <Mail className="text-gold-deep" size={20} />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-ink mb-1">Official Email</h4>
+                    <h4 className="font-bold text-sm text-ink mb-1">Official Emails</h4>
                     <div className="space-y-1 text-xs text-muted font-sans">
                       <div>
                         <a
@@ -281,6 +281,15 @@ export function ContactClient() {
                           className="text-ink font-bold hover:text-gold-deep hover:underline"
                         >
                           {site.email}
+                        </a>
+                      </div>
+                      <div>
+                        <a
+                          href={`mailto:${site.secondaryEmail}`}
+                          onClick={() => trackEmailClick('contact_page_info_card_secondary')}
+                          className="text-ink font-semibold hover:text-gold-deep hover:underline"
+                        >
+                          {site.secondaryEmail}
                         </a>
                       </div>
                     </div>

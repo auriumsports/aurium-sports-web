@@ -227,20 +227,30 @@ export function Footer() {
                   {site.phones[0]}
                 </a>
               </li>
-              <li className="flex items-center gap-2">
-                <Mail size={15} className="text-gold shrink-0" />
-                <a
-                  href={`mailto:${site.email}`}
-                  onClick={() => trackEmailClick('footer_hq')}
-                  className="hover:text-gold transition-colors"
-                >
-                  {site.email}
-                </a>
+              <li className="flex items-start gap-2">
+                <Mail size={15} className="text-gold shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-0.5">
+                  <a
+                    href={`mailto:${site.email}`}
+                    onClick={() => trackEmailClick('footer_hq')}
+                    className="hover:text-gold transition-colors"
+                  >
+                    {site.email}
+                  </a>
+                  <a
+                    href={`mailto:${site.secondaryEmail}`}
+                    onClick={() => trackEmailClick('footer_hq_secondary')}
+                    className="hover:text-gold transition-colors text-chalk/55"
+                  >
+                    {site.secondaryEmail}
+                  </a>
+                </div>
               </li>
               <li className="pt-2">
                 <div className="flex flex-col gap-1.5 font-sans">
                   <Link href="/about" className="hover:text-gold transition-colors">About Us</Link>
                   <Link href="/schedule" className="hover:text-gold transition-colors">Training Schedule & Grounds</Link>
+                  <Link href="/guides" className="hover:text-gold transition-colors">Parent Guides & Resources</Link>
                   <Link href="/safeguarding" className="hover:text-gold transition-colors">Child Safeguarding Policy</Link>
                   <Link href="/become-a-trainer" className="hover:text-gold transition-colors">Become a Trainer</Link>
                   <Link href="/partners" className="hover:text-gold transition-colors">Our Partners</Link>
@@ -249,6 +259,34 @@ export function Footer() {
               </li>
             </ul>
           </div>
+        </div>
+
+        {/* Local Valley Hubs & Specialised SEO Pathways Bar */}
+        <div className="py-5 border-b border-white/10 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-chalk/60">
+          <span className="font-mono uppercase tracking-widest text-gold/80 font-bold text-[10px]">
+            Kathmandu Valley &amp; Nepal Hubs:
+          </span>
+          <Link href="/football-academy-kathmandu" className="hover:text-gold transition-colors">
+            Kathmandu Academy
+          </Link>
+          <Link href="/football-academy-lalitpur" className="hover:text-gold transition-colors">
+            Lalitpur Academy
+          </Link>
+          <Link href="/football-academy-bhaktapur" className="hover:text-gold transition-colors">
+            Bhaktapur Academy
+          </Link>
+          <Link href="/girls-football-academy-nepal" className="hover:text-gold transition-colors">
+            Girls&apos; Football Nepal
+          </Link>
+          <Link href="/school-sports-partnerships-nepal" className="hover:text-gold transition-colors">
+            School SportsEd
+          </Link>
+          <Link href="/youth-football-analytics-nextsportz" className="hover:text-gold transition-colors">
+            NextSportz Analytics
+          </Link>
+          <Link href="/guides" className="hover:text-gold transition-colors">
+            Football Parent Guides
+          </Link>
         </div>
 
         {/* Bottom Bar */}

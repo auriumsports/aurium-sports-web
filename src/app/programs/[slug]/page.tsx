@@ -10,6 +10,7 @@ import {
   getBreadcrumbSchema,
   getWebPageSchema,
   getFAQSchema,
+  getCourseSchema,
 } from '@/lib/schema';
 import { ProgrammeEnrolButton } from './ProgrammeEnrolButton';
 import {
@@ -114,6 +115,14 @@ export default async function ProgrammeDetailPage({
     description: prog.overview,
   };
 
+  const courseSchema = getCourseSchema({
+    name: `${prog.name} (${prog.ageBadge}) — The Aurium Academy`,
+    description: prog.seoDescription,
+    path: `/programs/${prog.id}`,
+    educationalLevel: `${prog.category} Youth Football (${prog.ageBadge})`,
+    timeRequired: prog.duration.includes('45') ? 'PT60M' : 'PT90M',
+  });
+
   const faqSchema = getFAQSchema(prog.faqs);
 
   return (
@@ -129,6 +138,10 @@ export default async function ProgrammeDetailPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(courseSchema) }}
       />
       <script
         type="application/ld+json"

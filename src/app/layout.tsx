@@ -12,11 +12,7 @@ import GoogleAnalytics, {
   GA_MEASUREMENT_ID,
 } from "@/components/GoogleAnalytics";
 import { site } from "@/data/site";
-import {
-  getOrganizationSchema,
-  getLocalBusinessSchema,
-  getWebSiteSchema,
-} from "@/lib/schema";
+import { getRootSchemaGraph } from "@/lib/schema";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -102,9 +98,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const orgSchema = getOrganizationSchema();
-  const localSchema = getLocalBusinessSchema();
-  const webSiteSchema = getWebSiteSchema();
+  const rootSchemaGraph = getRootSchemaGraph();
 
   return (
     <html
@@ -149,15 +143,7 @@ gtag('config', '${GA_MEASUREMENT_ID}', {
         )}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteSchema) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(rootSchemaGraph) }}
         />
       </head>
       <body className="min-h-full flex flex-col font-sans bg-chalk text-ink selection:bg-gold selection:text-ink">
