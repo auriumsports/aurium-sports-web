@@ -117,6 +117,16 @@ export function AmeDashboard() {
 
   useEffect(() => {
     let active = true;
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      const oauthErr = sp.get('oauth_error');
+      const connected = sp.get('connected');
+      if (oauthErr) {
+        notify(false, `OAuth Error: ${oauthErr}`);
+      } else if (connected) {
+        notify(true, `Connected ${connected.replace(/_/g, ' ')} successfully!`);
+      }
+    }
     fetch('/api/admin/ame/overview', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d: AmeOverviewData | null) => {
@@ -128,7 +138,7 @@ export function AmeDashboard() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [notify]);
 
   async function runAction(
     label: string,

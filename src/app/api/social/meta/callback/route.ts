@@ -4,15 +4,31 @@ import {
   getAppBaseUrl,
   saveSocialConnection,
 } from '@/lib/ame/oauth';
+import { getPrisma } from '@/lib/cms/prisma';
 
 export const dynamic = 'force-dynamic';
+
+interface MetaPageNode {
+  id: string;
+  name: string;
+  username?: string;
+  access_token?: string;
+  instagram_business_account?: {
+    id: string;
+    username?: string;
+    name?: string;
+  };
+}
+
+const KNOWN_AURIUM_PAGE_ID = '114011351690153';
 
 export async function GET(req: NextRequest) {
   const baseUrl = getAppBaseUrl(req);
   const { searchParams } = new URL(req.url);
   const code = searchParams.get('code');
   const state = searchParams.get('state');
-  const errorParam = searchParams.get('error_description') || searchParams.get('error');
+  const errorParam =
+    searchParams.get('error_description') || searchParams.get('error');
 
   if (errorParam) {
     return NextResponse.redirect(
@@ -71,72 +87,125 @@ export async function GET(req: NextRequest) {
       Date.now() + (llData.expires_in || 60 * 24 * 3600) * 1000
     );
 
-    // 3. Fetch Pages (including Business Portfolio pages) + linked Instagram Business Account
+    const pageFields =
+      'id,name,username,access_token,instagram_business_account{id,username,name}';
+    const pages: MetaPageNode[] = [];
+
+    // 3a. Primary lookup: /me/accounts
     const pagesUrl = new URL('https://graph.facebook.com/v21.0/me/accounts');
-    pagesUrl.searchParams.set(
-      'fields',
-      'id,name,username,access_token,instagram_business_account{id,username,name}'
-    );
+    pagesUrl.searchParams.set('fields', pageFields);
+    pagesUrl.searchParams.set('limit', '100');
     pagesUrl.searchParams.set('access_token', userAccessToken);
 
     const pagesRes = await fetch(pagesUrl.toString());
-    const pagesData = (await pagesRes.json()) as {
-      data?: Array<{
-        id: string;
-        name: string;
-        username?: string;
-        access_token: string;
-        instagram_business_account?: {
-          id: string;
-          username?: string;
-          name?: string;
-        };
-      }>;
-    };
+    const pagesData = (await pagesRes.json()) as { data?: MetaPageNode[] };
+    if (Array.isArray(pagesData.data)) {
+      pages.push(...pagesData.data);
+    }
 
-    const pages = pagesData.data || [];
+    // 3b. Business Portfolio fallback: /me/businesses -> owned_pages & client_pages
+    if (pages.length === 0) {
+      const bizUrl = new URL('https://graph.facebook.com/v21.0/me/businesses');
+      bizUrl.searchParams.set(
+        'fields',
+        `id,name,owned_pages{${pageFields}},client_pages{${pageFields}}`
+      );
+      bizUrl.searchParams.set('access_token', userAccessToken);
+      const bizRes = await fetch(bizUrl.toString());
+      const bizData = (await bizRes.json()) as {
+        data?: Array<{
+          owned_pages?: { data?: MetaPageNode[] };
+          client_pages?: { data?: MetaPageNode[] };
+        }>;
+      };
+      for (const b of bizData.data || []) {
+        if (b.owned_pages?.data) pages.push(...b.owned_pages.data);
+        if (b.client_pages?.data) pages.push(...b.client_pages.data);
+      }
+    }
+
+    // 3c. Direct known Aurium Sports Page ID fallback (114011351690153)
+    if (pages.length === 0) {
+      const directUrl = new URL(
+        `https://graph.facebook.com/v21.0/${KNOWN_AURIUM_PAGE_ID}`
+      );
+      directUrl.searchParams.set('fields', pageFields);
+      directUrl.searchParams.set('access_token', userAccessToken);
+      const directRes = await fetch(directUrl.toString());
+      const directData = (await directRes.json()) as MetaPageNode & {
+        error?: { message?: string };
+      };
+      if (directRes.ok && directData.id) {
+        pages.push(directData);
+      }
+    }
+
     const targetPage =
       pages.find(
         (p) =>
+          p.id === KNOWN_AURIUM_PAGE_ID ||
           p.username?.toLowerCase() === 'auriumsports' ||
-          p.name.toLowerCase().includes('aurium')
+          p.name?.toLowerCase().includes('aurium')
       ) || pages[0];
 
     if (!targetPage) {
       throw new Error(
-        'No Facebook Pages returned. Ensure Aurium Sports Page is selected in the Meta Business Portfolio permission screen.'
+        'No Facebook Pages returned by Meta Graph API. In the Facebook Login dialog, click "Edit previous settings" and explicitly check the Aurium Sports Page & Instagram account.'
       );
     }
 
-    // Save Facebook Page connection
+    const pageAccessToken = targetPage.access_token || userAccessToken;
+
+    // 4. Save Facebook Page connection
     await saveSocialConnection({
       platform: 'facebook',
       status: 'connected',
-      accountName: targetPage.name,
-      accountHandle: targetPage.username ? `@${targetPage.username}` : '@auriumsports',
+      accountName: targetPage.name || 'Aurium Sports',
+      accountHandle: targetPage.username
+        ? `@${targetPage.username}`
+        : '@auriumsports',
       externalPageId: targetPage.id,
       scopes: [
         'business_management',
         'pages_show_list',
-        'pages_read_engagement',
         'pages_manage_posts',
       ],
       envelope: {
         access_token: userAccessToken,
-        page_access_token: targetPage.access_token,
+        page_access_token: pageAccessToken,
         expires_at: expiresAt.toISOString(),
       },
       tokenExpiresAt: expiresAt,
       metadata: { pagesCount: pages.length },
     });
 
-    // Save linked Instagram Business connection if present
-    if (targetPage.instagram_business_account) {
-      const ig = targetPage.instagram_business_account;
+    // 5. Look up Instagram Business Account (from page object or direct page edge)
+    let ig = targetPage.instagram_business_account || null;
+    if (!ig) {
+      const igUrl = new URL(
+        `https://graph.facebook.com/v21.0/${targetPage.id}`
+      );
+      igUrl.searchParams.set(
+        'fields',
+        'instagram_business_account{id,username,name},connected_instagram_account{id,username,name}'
+      );
+      igUrl.searchParams.set('access_token', pageAccessToken);
+      const igRes = await fetch(igUrl.toString());
+      const igData = (await igRes.json()) as {
+        instagram_business_account?: { id: string; username?: string; name?: string };
+        connected_instagram_account?: { id: string; username?: string; name?: string };
+      };
+      ig =
+        igData.instagram_business_account ||
+        igData.connected_instagram_account ||
+        null;
+    }
+
+    if (ig?.id) {
       await saveSocialConnection({
         platform: 'instagram',
         status: 'connected',
-        accountName: ig.name || targetPage.name,
+        accountName: ig.name || targetPage.name || 'Aurium Sports',
         accountHandle: ig.username ? `@${ig.username}` : '@auriumsports',
         externalAccountId: ig.id,
         externalPageId: targetPage.id,
@@ -147,7 +216,7 @@ export async function GET(req: NextRequest) {
         ],
         envelope: {
           access_token: userAccessToken,
-          page_access_token: targetPage.access_token,
+          page_access_token: pageAccessToken,
           expires_at: expiresAt.toISOString(),
         },
         tokenExpiresAt: expiresAt,
@@ -157,6 +226,19 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(`${baseUrl}/admin/ame?connected=meta`);
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Meta callback failed';
+    try {
+      const prisma = getPrisma();
+      await prisma.ameAgentLog.create({
+        data: {
+          jobName: 'meta-oauth-callback',
+          level: 'error',
+          status: 'failed',
+          message: msg,
+        },
+      });
+    } catch {
+      // ignore logging errors
+    }
     return NextResponse.redirect(
       `${baseUrl}/admin/ame?oauth_error=${encodeURIComponent(msg)}`
     );
