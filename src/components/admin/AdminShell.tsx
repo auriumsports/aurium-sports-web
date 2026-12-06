@@ -28,6 +28,7 @@ import {
   LogOut,
   ExternalLink,
   AlertTriangle,
+  School,
 } from 'lucide-react';
 import type { SessionUser } from '@/lib/cms/auth';
 
@@ -48,6 +49,12 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { title: 'Overview', href: '/admin', icon: LayoutDashboard },
       { title: 'Activity Log', href: '/admin/audit-logs', icon: Activity, permission: 'audit:view' },
+    ],
+  },
+  {
+    label: 'School Outreach & CRM',
+    items: [
+      { title: 'Nepal Schools CRM (28,840)', href: '/admin/schools-crm', icon: School },
     ],
   },
   {

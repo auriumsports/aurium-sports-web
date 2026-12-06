@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
   },
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/api/admin/schools-crm/**": ["./src/data/schools-crm/schools-base.json.gz"],
+    "/api/webhooks/inbound": ["./src/data/schools-crm/schools-base.json.gz"],
+  },
   async redirects() {
     return [
       // 1. Canonical Domain Migration: 301 Redirect old domain (theauriumacademy.com / www.theauriumacademy.com)
