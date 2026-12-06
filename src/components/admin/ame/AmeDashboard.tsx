@@ -1,0 +1,600 @@
+'use client';
+
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Sparkles,
+  Power,
+  ShieldAlert,
+  RefreshCw,
+  Calendar,
+  BarChart3,
+  Link2,
+  Film,
+  CheckCircle2,
+  AlertCircle,
+  Play,
+  FolderSync,
+  XCircle,
+} from 'lucide-react';
+
+interface AmeOverviewData {
+  settings: {
+    autonomousEnabled: boolean;
+    emergencyPaused: boolean;
+    aiMode: string;
+    monthlyAiBudgetUsd: number;
+    timezone: string;
+  } | null;
+  connections: Array<{
+    platform: string;
+    status: string;
+    accountName: string | null;
+    accountHandle: string | null;
+    tokenExpiresAt: string | null;
+    lastError: string | null;
+  }>;
+  calendarItems: Array<{
+    id: string;
+    platform: string;
+    placement: string;
+    format: string;
+    state: string;
+    pillar: string;
+    allocationBucket: string;
+    hookText: string;
+    caption: string;
+    qaScore: number | null;
+    qaPassed: boolean;
+    scheduledFor: string;
+    publishedAt: string | null;
+    lastError: string | null;
+  }>;
+  insights: Array<{
+    id: string;
+    platform: string;
+    category: string;
+    insightKey: string;
+    summary: string;
+    evidenceSummary: string;
+    confidence: string;
+    liftPercent: number;
+  }>;
+  experiments: Array<{
+    id: string;
+    name: string;
+    platform: string;
+    hypothesis: string;
+    variantA: string;
+    variantB: string;
+    status: string;
+  }>;
+  cronHeartbeats: Array<{
+    jobName: string;
+    lastRunAt: string | null;
+    status: string;
+    message: string;
+  }>;
+  stats: {
+    brandPagesCount: number;
+    topicsCount: number;
+    scheduledCount: number;
+    publishedCount: number;
+  };
+}
+
+const PLATFORMS_META = [
+  { key: 'facebook', label: 'Facebook Page', connectUrl: '/api/social/meta/connect', disconnectUrl: '/api/social/meta/disconnect' },
+  { key: 'instagram', label: 'Instagram Business', connectUrl: '/api/social/meta/connect', disconnectUrl: '/api/social/meta/disconnect' },
+  { key: 'tiktok', label: 'TikTok Business', connectUrl: '/api/social/tiktok/connect', disconnectUrl: '/api/social/tiktok/disconnect' },
+  { key: 'youtube', label: 'YouTube Channel', connectUrl: '/api/social/youtube/connect', disconnectUrl: '/api/social/youtube/disconnect' },
+  { key: 'linkedin', label: 'LinkedIn (@auriumsports)', connectUrl: '/api/social/linkedin/connect', disconnectUrl: '/api/social/linkedin/disconnect' },
+  { key: 'google_business', label: 'Google Business Profile', connectUrl: '/api/social/gbp/connect', disconnectUrl: '/api/social/gbp/disconnect' },
+  { key: 'google_drive', label: 'Google Drive Vault', connectUrl: '/api/admin/ame/drive/connect', disconnectUrl: '/api/admin/ame/drive/disconnect' },
+];
+
+type TabKey = 'overview' | 'calendar' | 'studio' | 'analytics';
+
+export function AmeDashboard() {
+  const [tab, setTab] = useState<TabKey>('overview');
+  const [data, setData] = useState<AmeOverviewData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [platformFilter, setPlatformFilter] = useState('ALL');
+  const [toast, setToast] = useState<{ ok: boolean; msg: string } | null>(null);
+
+  const notify = useCallback((ok: boolean, msg: string) => {
+    setToast({ ok, msg });
+    setTimeout(() => setToast((c) => (c?.msg === msg ? null : c)), 4500);
+  }, []);
+
+  const refresh = useCallback(async () => {
+    const res = await fetch('/api/admin/ame/overview', { cache: 'no-store' });
+    if (res.ok) {
+      setData((await res.json()) as AmeOverviewData);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/admin/ame/overview', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: AmeOverviewData | null) => {
+        if (active && d) setData(d);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function runAction(
+    label: string,
+    payload: Record<string, unknown>
+  ) {
+    setBusy(label);
+    try {
+      const res = await fetch('/api/admin/ame/overview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const out = await res.json();
+      if (!res.ok) {
+        notify(false, out.error || out.outcome?.error || `${label} failed`);
+      } else {
+        notify(true, `${label} completed.`);
+      }
+      await refresh();
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function runCronNow(jobName: string) {
+    setBusy(jobName);
+    try {
+      const res = await fetch(`/api/cron/${jobName}`, { cache: 'no-store' });
+      const out = await res.json();
+      if (!res.ok) {
+        notify(false, out.error || `CRON ${jobName} failed`);
+      } else {
+        notify(true, `CRON ${jobName} ran cleanly.`);
+      }
+      await refresh();
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function disconnectPlatform(url: string, label: string) {
+    setBusy(label);
+    try {
+      await fetch(url, { method: 'POST' });
+      notify(true, `${label} disconnected & tokens purged.`);
+      await refresh();
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const settings = data?.settings;
+  const filteredCalendar = (data?.calendarItems || []).filter(
+    (item) => platformFilter === 'ALL' || item.platform === platformFilter
+  );
+
+  return (
+    <div className="space-y-6">
+      {toast && (
+        <div
+          role="status"
+          className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold flex items-center gap-2 max-w-md ${
+            toast.ok
+              ? 'bg-[#0B1210] text-[#FBC108] border-[#FBC108]/40'
+              : 'bg-red-950 text-red-100 border-red-500/40'
+          }`}
+        >
+          {toast.ok ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
+          <span>{toast.msg}</span>
+        </div>
+      )}
+
+      {/* Header + Emergency Pause Kill Switch */}
+      <div className="rounded-2xl bg-[#0B1210] text-white p-6 border border-white/10 space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-[#FBC108] font-bold">
+              <Sparkles className="w-3.5 h-3.5" />
+              Autonomous Marketing Engine (AME) · {settings?.aiMode || 'LOCAL_FIRST'} ($
+              {settings?.monthlyAiBudgetUsd ?? 0}/mo)
+            </div>
+            <h1 className="display text-3xl sm:text-4xl uppercase tracking-tight">
+              Aurium Sports Social &amp; Growth Control Plane
+            </h1>
+            <p className="text-xs text-white/70">
+              6 Social &amp; GBP Channels · 7D QA Safety Gate · 30-Day Rolling Calendar · 70/20/10 Self-Learning Loop
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              disabled={Boolean(busy)}
+              onClick={() =>
+                runAction('Toggle Autonomous Mode', {
+                  action: 'toggle_autonomous',
+                  value: !settings?.autonomousEnabled,
+                })
+              }
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
+                settings?.autonomousEnabled
+                  ? 'bg-emerald-500 text-[#0B1210]'
+                  : 'bg-white/10 text-white border border-white/20 hover:bg-white/20'
+              }`}
+            >
+              <Power className="w-4 h-4" />
+              Autonomous: {settings?.autonomousEnabled ? 'ON' : 'OFF'}
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(busy)}
+              onClick={() =>
+                runAction('Emergency Pause', {
+                  action: 'toggle_emergency_pause',
+                  value: !settings?.emergencyPaused,
+                })
+              }
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
+                settings?.emergencyPaused
+                  ? 'bg-red-600 text-white ring-2 ring-red-300'
+                  : 'bg-red-600/20 text-red-200 border border-red-500/40 hover:bg-red-600 hover:text-white'
+              }`}
+            >
+              <ShieldAlert className="w-4 h-4" />
+              {settings?.emergencyPaused ? 'EMERGENCY PAUSED (Resume)' : 'Emergency Pause'}
+            </button>
+          </div>
+        </div>
+
+        {/* KPI Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { label: 'Mapped Public Pages', value: loading ? '…' : String(data?.stats.brandPagesCount ?? 0), sub: 'SHA-256 delta tracked' },
+            { label: 'SEO/AEO/GEO Topics', value: loading ? '…' : String(data?.stats.topicsCount ?? 0), sub: 'Mapped with UTM URLs' },
+            { label: 'Scheduled Queue', value: loading ? '…' : String(data?.stats.scheduledCount ?? 0), sub: 'Passed 7D QA Gate' },
+            { label: 'Published Posts', value: loading ? '…' : String(data?.stats.publishedCount ?? 0), sub: `${data?.insights.length ?? 0} learning insights` },
+          ].map((k) => (
+            <div key={k.label} className="rounded-xl bg-white/5 border border-white/10 p-3.5">
+              <div className="text-[10px] font-mono uppercase text-white/55">{k.label}</div>
+              <div className="display text-2xl font-bold text-[#FBC108] mt-0.5">{k.value}</div>
+              <div className="text-[11px] text-white/65">{k.sub}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E3DB] pb-3">
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              { key: 'overview', label: 'Accounts & CRON Health', icon: Link2 },
+              { key: 'calendar', label: `30-Day Calendar (${data?.calendarItems.length ?? 0})`, icon: Calendar },
+              { key: 'studio', label: 'Brand Creative & Video Studio', icon: Film },
+              { key: 'analytics', label: '70/20/10 Self-Learning Analytics', icon: BarChart3 },
+            ] as const
+          ).map((t) => {
+            const Icon = t.icon;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setTab(t.key)}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                  tab === t.key
+                    ? 'bg-[#0B1210] text-[#FBC108]'
+                    : 'bg-white text-[#5B6470] border border-[#E5E3DB] hover:text-[#0B1210]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={Boolean(busy)}
+            onClick={() => runAction('Brand & Site Sync', { action: 'sync_brand' })}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E5E3DB] text-xs font-semibold hover:border-[#0B1210]"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${busy === 'Brand & Site Sync' ? 'animate-spin' : ''}`} />
+            Sync Website &amp; Brand
+          </button>
+          <button
+            type="button"
+            disabled={Boolean(busy)}
+            onClick={() => runAction('Generate 30-Day Calendar', { action: 'generate_calendar' })}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#FBC108] text-[#0B1210] text-xs font-bold"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            Generate 30-Day Calendar
+          </button>
+        </div>
+      </div>
+
+      {/* TAB 1: ACCOUNTS & CRON HEALTH */}
+      {tab === 'overview' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E5E3DB] p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="display text-xl uppercase text-[#0B1210]">
+                Connected Social Accounts &amp; Drive Vault
+              </h2>
+              <button
+                type="button"
+                disabled={Boolean(busy)}
+                onClick={() => runAction('Bootstrap Drive Vault', { action: 'bootstrap_drive' })}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F5F4EF] border border-[#E5E3DB] text-[11px] font-bold"
+              >
+                <FolderSync className="w-3.5 h-3.5" /> Bootstrap 10 Drive Folders
+              </button>
+            </div>
+            <div className="divide-y divide-[#E5E3DB]">
+              {PLATFORMS_META.map((p) => {
+                const conn = data?.connections.find((c) => c.platform === p.key);
+                const connected = conn?.status === 'connected';
+                return (
+                  <div key={p.key} className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div>
+                      <div className="font-bold text-[#0B1210]">{p.label}</div>
+                      <div className="text-[11px] text-[#5B6470]">
+                        {connected
+                          ? `${conn?.accountName || ''} (${conn?.accountHandle || 'connected'})`
+                          : conn?.lastError || 'Not connected yet — configure OAuth env vars & click Connect'}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          connected
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {conn?.status || 'disconnected'}
+                      </span>
+                      <a
+                        href={p.connectUrl}
+                        className="px-3 py-1.5 rounded-lg bg-[#0B1210] text-[#FBC108] font-bold text-[11px]"
+                      >
+                        {connected ? 'Reconnect' : 'Connect'}
+                      </a>
+                      {connected && (
+                        <button
+                          type="button"
+                          onClick={() => disconnectPlatform(p.disconnectUrl, p.label)}
+                          className="px-2.5 py-1.5 rounded-lg border border-red-200 text-red-700 font-semibold text-[11px]"
+                        >
+                          Disconnect
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 bg-white rounded-2xl border border-[#E5E3DB] p-5 space-y-4">
+            <h2 className="display text-xl uppercase text-[#0B1210]">
+              Cron Health &amp; Heartbeat Monitor
+            </h2>
+            <div className="space-y-3">
+              {(data?.cronHeartbeats || []).map((hb) => (
+                <div key={hb.jobName} className="p-3.5 rounded-xl bg-[#F5F4EF]/70 border border-[#E5E3DB] space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono font-bold text-[#0B1210]">/api/cron/{hb.jobName}</span>
+                    <button
+                      type="button"
+                      disabled={Boolean(busy)}
+                      onClick={() => runCronNow(hb.jobName)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B1210] text-[#FBC108] text-[10px] font-bold"
+                    >
+                      <Play className="w-3 h-3" /> Run Now
+                    </button>
+                  </div>
+                  <div className="text-[11px] text-[#5B6470]">{hb.message}</div>
+                  <div className="text-[10px] font-mono text-[#5B6470]">
+                    Last heartbeat: {hb.lastRunAt ? new Date(hb.lastRunAt).toLocaleString() : 'Never'} · Status: {hb.status}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: 30-DAY CALENDAR */}
+      {tab === 'calendar' && (
+        <div className="bg-white rounded-2xl border border-[#E5E3DB] overflow-hidden">
+          <div className="p-4 border-b border-[#E5E3DB] bg-[#F5F4EF]/60 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              {['ALL', 'facebook', 'instagram', 'tiktok', 'youtube', 'linkedin', 'google_business'].map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setPlatformFilter(p)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase ${
+                    platformFilter === p
+                      ? 'bg-[#0B1210] text-[#FBC108]'
+                      : 'bg-white border border-[#E5E3DB] text-[#5B6470]'
+                  }`}
+                >
+                  {p.replace(/_/g, ' ')}
+                </button>
+              ))}
+            </div>
+            <span className="text-xs text-[#5B6470]">{filteredCalendar.length} posts in queue</span>
+          </div>
+
+          <div className="divide-y divide-[#E5E3DB] max-h-[600px] overflow-y-auto">
+            {filteredCalendar.length === 0 ? (
+              <div className="p-12 text-center text-xs text-[#5B6470]">
+                No posts planned yet. Click <strong>Generate 30-Day Calendar</strong> above to plan your rolling multi-platform queue!
+              </div>
+            ) : (
+              filteredCalendar.map((item) => (
+                <div key={item.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs">
+                  <div className="space-y-1 max-w-2xl">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded-full bg-[#0B1210] text-[#FBC108] font-mono text-[10px] font-bold uppercase">
+                        {item.platform}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#F5F4EF] border border-[#E5E3DB] font-mono text-[10px] font-bold">
+                        {item.allocationBucket}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono text-[10px] font-bold">
+                        QA {item.qaScore ?? 0}/100
+                      </span>
+                      <span className="text-[11px] text-[#5B6470]">
+                        {new Date(item.scheduledFor).toLocaleString()} · {item.state}
+                      </span>
+                    </div>
+                    <div className="font-bold text-[#0B1210]">{item.hookText}</div>
+                    <div className="text-[11px] text-[#5B6470] line-clamp-2">{item.caption}</div>
+                    {item.lastError && (
+                      <div className="text-[11px] text-red-600 font-medium">{item.lastError}</div>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {item.state !== 'PUBLISHED' && (
+                      <button
+                        type="button"
+                        disabled={Boolean(busy)}
+                        onClick={() =>
+                          runAction('Publish Now', { action: 'publish_now', itemId: item.id })
+                        }
+                        className="px-3 py-1.5 rounded-lg bg-[#FBC108] text-[#0B1210] font-bold text-[11px]"
+                      >
+                        Publish Now
+                      </button>
+                    )}
+                    {item.state !== 'CANCELLED' && item.state !== 'PUBLISHED' && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          runAction('Cancel Post', {
+                            action: 'update_item_state',
+                            itemId: item.id,
+                            state: 'CANCELLED',
+                          })
+                        }
+                        className="p-1.5 rounded-lg border border-[#E5E3DB] text-[#5B6470] hover:text-red-600"
+                        title="Cancel post"
+                      >
+                        <XCircle className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: BRAND CREATIVE & VIDEO STUDIO */}
+      {tab === 'studio' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="bg-white rounded-2xl border border-[#E5E3DB] p-5 space-y-3">
+            <h2 className="display text-xl uppercase text-[#0B1210]">
+              Sample Deterministic 1:1 Feed PNG (1080×1080)
+            </h2>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/ame-samples/sample-feed-card-1080x1080.png"
+              alt="Aurium Sports Brand-Locked Feed Card"
+              className="w-full max-w-md rounded-xl border border-[#E5E3DB]"
+            />
+          </div>
+          <div className="bg-white rounded-2xl border border-[#E5E3DB] p-5 space-y-3">
+            <h2 className="display text-xl uppercase text-[#0B1210]">
+              Sample 9:16 Vertical Short-Form Video (FFmpeg H.264 MP4)
+            </h2>
+            <video
+              controls
+              playsInline
+              className="w-full max-w-[260px] rounded-xl border border-[#E5E3DB] bg-black"
+              src="/brand/ame-samples/sample-vertical-reel-1080x1920.mp4"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: SELF-LEARNING ANALYTICS */}
+      {tab === 'analytics' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="bg-white rounded-2xl border border-[#E5E3DB] p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="display text-xl uppercase text-[#0B1210]">
+                Why the Engine Planned Your Next Posts (70/20/10)
+              </h2>
+              <button
+                type="button"
+                disabled={Boolean(busy)}
+                onClick={() => runAction('Run Learning Cycle', { action: 'run_learning' })}
+                className="px-3 py-1.5 rounded-lg bg-[#0B1210] text-[#FBC108] text-xs font-bold"
+              >
+                Refresh Insights
+              </button>
+            </div>
+            <div className="space-y-3">
+              {(data?.insights || []).map((ins) => (
+                <div key={ins.id} className="p-3.5 rounded-xl bg-[#F5F4EF] border border-[#E5E3DB] text-xs space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] uppercase font-bold text-[#0B1210]">
+                      {ins.platform} · {ins.category}: {ins.insightKey}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono text-[10px] font-bold">
+                      +{ins.liftPercent}% · {ins.confidence}
+                    </span>
+                  </div>
+                  <p className="font-semibold text-[#0B1210]">{ins.summary}</p>
+                  <p className="text-[11px] text-[#5B6470]">{ins.evidenceSummary}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-[#E5E3DB] p-5 space-y-4">
+            <h2 className="display text-xl uppercase text-[#0B1210]">
+              Active A/B Experiments (20% Iterate Bucket)
+            </h2>
+            <div className="space-y-3">
+              {(data?.experiments || []).map((exp) => (
+                <div key={exp.id} className="p-3.5 rounded-xl bg-[#F5F4EF] border border-[#E5E3DB] text-xs space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-[#0B1210]">{exp.name}</span>
+                    <span className="px-2 py-0.5 rounded-full bg-[#FBC108]/30 text-[#0B1210] font-mono text-[10px] font-bold uppercase">
+                      {exp.status}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#5B6470]">{exp.hypothesis}</p>
+                  <div className="text-[11px] font-mono text-[#0B1210]">
+                    A: {exp.variantA} vs. B: {exp.variantB}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

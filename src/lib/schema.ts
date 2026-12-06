@@ -12,6 +12,8 @@ const SAME_AS_URLS = [
   site.instagram,
   site.facebook,
   site.tiktok,
+  site.youtube,
+  site.linkedin,
   site.googleReviewUrl,
   site.osmUrl,
 ];

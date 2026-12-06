@@ -55,6 +55,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'School Outreach & CRM',
     items: [
       { title: 'Nepal Schools CRM (28,840)', href: '/admin/schools-crm', icon: School },
+      { title: 'Autonomous Marketing (AME)', href: '/admin/ame', icon: Megaphone },
     ],
   },
   {

@@ -1,0 +1,51 @@
+name: Aurium Sports AME Autonomous CRON
+
+on:
+  schedule:
+    # 1. Social Publish: every 30 minutes
+    - cron: '*/30 * * * *'
+    # 2. Analytics & Self-Learning: every 6 hours
+    - cron: '15 */6 * * *'
+    # 3. Daily Calendar Replenish & Token Health (02:00 UTC / 07:45 NPT)
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 'Which CRON job to run manually'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - social-publish
+          - social-analytics
+          - ame-replenish
+          - social-token-health
+
+jobs:
+  run-ame-crons:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run social-publish
+        if: github.event.schedule == '*/30 * * * *' || inputs.job == 'all' || inputs.job == 'social-publish'
+        run: |
+          curl -fsS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.APP_URL }}/api/cron/social-publish"
+
+      - name: Run social-analytics
+        if: github.event.schedule == '15 */6 * * *' || inputs.job == 'all' || inputs.job == 'social-analytics'
+        run: |
+          curl -fsS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.APP_URL }}/api/cron/social-analytics"
+
+      - name: Run ame-replenish
+        if: github.event.schedule == '0 2 * * *' || inputs.job == 'all' || inputs.job == 'ame-replenish'
+        run: |
+          curl -fsS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.APP_URL }}/api/cron/ame-replenish"
+
+      - name: Run social-token-health
+        if: github.event.schedule == '0 2 * * *' || inputs.job == 'all' || inputs.job == 'social-token-health'
+        run: |
+          curl -fsS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.APP_URL }}/api/cron/social-token-health"

@@ -29,6 +29,9 @@ const STATIC_ROUTES: {
   { path: '/partners', lastModified: '2026-11-09', priority: 0.7, changeFrequency: 'monthly' },
   { path: '/announcements', lastModified: '2026-12-06', priority: 0.75, changeFrequency: 'weekly' },
   { path: '/become-a-trainer', lastModified: '2026-11-09', priority: 0.65, changeFrequency: 'monthly' },
+  { path: '/privacy', lastModified: '2026-12-06', priority: 0.3, changeFrequency: 'yearly' },
+  { path: '/terms', lastModified: '2026-12-06', priority: 0.3, changeFrequency: 'yearly' },
+  { path: '/data-deletion', lastModified: '2026-12-06', priority: 0.3, changeFrequency: 'yearly' },
 ];
 
 const SERVICE_LAST_MODIFIED = '2026-11-26';

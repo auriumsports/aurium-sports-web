@@ -596,7 +596,7 @@ export function trackFilterInteraction(
 }
 
 export function trackSocialClick(
-  platform: 'instagram' | 'tiktok' | 'facebook',
+  platform: 'instagram' | 'tiktok' | 'facebook' | 'youtube' | 'linkedin',
   placement: string
 ) {
   trackEvent('social_click', {

@@ -134,6 +134,26 @@ export function Footer() {
                 </a>
                 <span className="text-white/20">•</span>
                 <a
+                  href={site.youtube}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackSocialClick('youtube', 'footer')}
+                  className="text-xs font-bold text-gold hover:text-white flex items-center gap-1 transition-colors"
+                >
+                  YouTube <ArrowUpRight size={13} />
+                </a>
+                <span className="text-white/20">•</span>
+                <a
+                  href={site.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackSocialClick('linkedin', 'footer')}
+                  className="text-xs font-bold text-gold hover:text-white flex items-center gap-1 transition-colors"
+                >
+                  LinkedIn <ArrowUpRight size={13} />
+                </a>
+                <span className="text-white/20">•</span>
+                <a
                   href={`https://wa.me/${site.whatsapp}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -292,9 +312,12 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 pb-6 flex flex-col sm:flex-row items-center justify-between text-xs text-chalk/70 gap-4">
           <p>© {new Date().getFullYear()} {site.legalName}. All rights reserved.</p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-6">
             <Link href="/about" className="hover:text-chalk transition-colors">About</Link>
             <Link href="/contact" className="hover:text-chalk transition-colors">Contact</Link>
+            <Link href="/privacy" className="hover:text-chalk transition-colors">Privacy</Link>
+            <Link href="/terms" className="hover:text-chalk transition-colors">Terms</Link>
+            <Link href="/data-deletion" className="hover:text-chalk transition-colors">Data Deletion</Link>
             <button
               onClick={() => openEnquiry('inquiry')}
               className="text-gold hover:underline font-medium"

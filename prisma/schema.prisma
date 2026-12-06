@@ -717,3 +717,305 @@ model ApprovalRequest {
   @@index([status, entityType])
   @@map("approval_requests")
 }
+
+// ============================================================================
+// 7. AUTONOMOUS SOCIAL MEDIA & MARKETING ENGINE (AME) — 13 TABLES
+// ============================================================================
+
+enum SocialPlatform {
+  facebook
+  instagram
+  tiktok
+  youtube
+  linkedin
+  google_business
+  google_drive
+}
+
+enum AmeCalendarState {
+  IDEA
+  PLANNED
+  GENERATING
+  GENERATED
+  VALIDATING
+  READY
+  SCHEDULED
+  PUBLISHING
+  PUBLISHED
+  FAILED
+  RETRY_PENDING
+  ACCOUNT_REAUTH_REQUIRED
+  CANCELLED
+  ARCHIVED
+}
+
+model SocialConnection {
+  id                     String         @id @default(cuid())
+  platform               SocialPlatform @unique
+  status                 String         @default("disconnected") // connected, disconnected, expired, reauth_required
+  accountName            String?
+  accountHandle          String?
+  externalAccountId      String?
+  externalPageId         String?
+  externalLocationId     String?
+  scopes                 String[]       @default([])
+  encryptedTokenEnvelope String?        @db.Text // AES-256-GCM encrypted JSON { access_token, refresh_token, page_access_token }
+  tokenExpiresAt         DateTime?
+  lastRefreshedAt        DateTime?
+  lastError              String?
+  metadata               Json?
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+
+  @@map("social_connections")
+}
+
+model SocialWebhookEvent {
+  id          String   @id @default(cuid())
+  platform    String
+  eventType   String
+  signatureOk Boolean  @default(false)
+  payload     Json
+  processed   Boolean  @default(false)
+  error       String?
+  receivedAt  DateTime @default(now())
+
+  @@index([platform, receivedAt])
+  @@map("social_webhook_events")
+}
+
+model AmeSettings {
+  id                   String   @id @default("singleton")
+  autonomousEnabled    Boolean  @default(false)
+  emergencyPaused      Boolean  @default(false)
+  aiMode               String   @default("LOCAL_FIRST") // LOCAL_FIRST | HYBRID
+  monthlyAiBudgetUsd   Float    @default(0)
+  monthlyAiSpendUsd    Float    @default(0)
+  timezone             String   @default("Asia/Kathmandu")
+  minQueueDepth        Int      @default(14)
+  weeklyFrequency      Json     // { facebook: 5, instagram: 5, tiktok: 4, youtube: 3, linkedin: 3, google_business: 2 }
+  pillarAllocation     Json     // { youth_development: 30, mental_health_bust: 20, girls_football: 20, school_sportsed: 15, tournaments_global: 15 }
+  postingWindows       Json     // per-platform local Nepal posting times
+  safetyRules          Json     // approved claims, restricted claims, pii checks
+  brandGuidelines      Json?    // extracted hex colors, fonts, tone, voice
+  updatedAt            DateTime @updatedAt
+
+  @@map("ame_settings")
+}
+
+model AmeBrandKnowledge {
+  id          String   @id @default(cuid())
+  path        String   @unique
+  url         String
+  title       String
+  description String?
+  category    String   @default("page")
+  valueProps  String[] @default([])
+  faqs        Json?
+  contentHash String   // SHA-256 hash for delta detection
+  lastCrawled DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@map("ame_brand_knowledge")
+}
+
+model AmeTopic {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  title         String
+  topicType     String   // SEO_CLUSTER | AEO_QUESTION | GEO_ENTITY
+  pillar        String
+  landingPath   String
+  targetAudience String?
+  keywords      String[] @default([])
+  priorityScore Int      @default(70)
+  usedCount     Int      @default(0)
+  lastUsedAt    DateTime?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([pillar, priorityScore])
+  @@map("ame_topics")
+}
+
+model AmePlatformCapability {
+  id                   String         @id @default(cuid())
+  platform             SocialPlatform @unique
+  supportsImage        Boolean        @default(true)
+  supportsCarousel     Boolean        @default(false)
+  supportsShortVideo   Boolean        @default(false)
+  supportsDirectPost   Boolean        @default(true)
+  supportsLinkInCaption Boolean       @default(true)
+  maxCaptionChars      Int            @default(2200)
+  maxHashtags          Int            @default(15)
+  placements           String[]       @default([])
+  notes                String?
+  updatedAt            DateTime       @updatedAt
+
+  @@map("ame_platform_capabilities")
+}
+
+model AmeCampaign {
+  id          String   @id @default(cuid())
+  name        String
+  objective   String
+  audience    String
+  landingPath String
+  ctaText     String
+  primaryKpi  String   @default("website_clicks")
+  utmCampaign String
+  status      String   @default("active")
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  calendarItems AmeContentCalendar[]
+
+  @@map("ame_campaigns")
+}
+
+model AmeContentCalendar {
+  id              String           @id @default(cuid())
+  idempotencyKey  String           @unique
+  platform        SocialPlatform
+  placement       String           // e.g. instagram_square, instagram_reel_story, youtube_short
+  format          String           // IMAGE | CAROUSEL | SHORT_VIDEO | TEXT_LINK
+  state           AmeCalendarState @default(PLANNED)
+  pillar          String
+  topicSlug       String?
+  campaignId      String?
+  experimentId    String?
+  variantLabel    String?          // A | B
+  allocationBucket String          @default("EXPLOIT") // EXPLOIT (70%) | ITERATE (20%) | EXPLORE (10%)
+  hookText        String
+  caption         String           @db.Text
+  hashtags        String[]         @default([])
+  ctaText         String?
+  landingUrl      String
+  utmSource       String
+  utmMedium       String           @default("social")
+  utmCampaign     String
+  utmContent      String?
+  templateKey     String?
+  assetUrl        String?
+  assetMimeType   String?
+  driveAssetId    String?
+  qaScore         Int?
+  qaPassed        Boolean          @default(false)
+  qaReport        Json?
+  scheduledFor    DateTime
+  publishedAt     DateTime?
+  externalPostId  String?
+  externalPostUrl String?
+  retryCount      Int              @default(0)
+  lastError       String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  campaign     AmeCampaign?         @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  performances AmePostPerformance[]
+
+  @@index([state, scheduledFor])
+  @@index([platform, state])
+  @@map("ame_content_calendar")
+}
+
+model AmeDriveAsset {
+  id            String   @id @default(cuid())
+  driveFileId   String?  @unique
+  folderName    String   // 01_BRAND_ASSETS .. 10_ARCHIVE
+  fileName      String
+  localPath     String?
+  publicUrl     String?
+  mimeType      String
+  sha256        String
+  width         Int?
+  height        Int?
+  durationSec   Float?
+  platform      String?
+  approvalState String   @default("approved")
+  createdAt     DateTime @default(now())
+
+  @@index([folderName, platform])
+  @@map("ame_drive_assets")
+}
+
+model AmePostPerformance {
+  id                 String   @id @default(cuid())
+  calendarItemId     String
+  platform           SocialPlatform
+  window             String   // 24h | 72h | 7d | 28d
+  impressions        Int      @default(0)
+  reach              Int      @default(0)
+  views              Int      @default(0)
+  likes              Int      @default(0)
+  comments           Int      @default(0)
+  shares             Int      @default(0)
+  saves              Int      @default(0)
+  watchTimeSec       Float    @default(0)
+  linkClicks         Int      @default(0)
+  websiteSessions    Int      @default(0)
+  conversions        Int      @default(0)
+  reachVelocity      Float    @default(0)
+  weightedEngagement Float    @default(0)
+  trafficScore       Float    @default(0)
+  compositeScore     Float    @default(0)
+  collectedAt        DateTime @default(now())
+
+  calendarItem AmeContentCalendar @relation(fields: [calendarItemId], references: [id], onDelete: Cascade)
+
+  @@unique([calendarItemId, window])
+  @@index([platform, compositeScore])
+  @@map("ame_post_performance")
+}
+
+model AmeExperiment {
+  id           String   @id @default(cuid())
+  name         String
+  platform     SocialPlatform
+  hypothesis   String
+  variableType String   // hook | template | pillar | posting_window | format
+  variantA     String
+  variantB     String
+  primaryKpi   String   @default("composite_score")
+  status       String   @default("running") // running | concluded | paused
+  winner       String?  // A | B | TIE
+  decisionNote String?
+  startedAt    DateTime @default(now())
+  concludedAt  DateTime?
+
+  @@map("ame_experiments")
+}
+
+model AmeLearningInsight {
+  id                String         @id @default(cuid())
+  platform          SocialPlatform
+  category          String         // hook | pillar | format | template | posting_window
+  insightKey        String
+  summary           String
+  evidenceSummary   String
+  confidence        String         @default("medium") // low | medium | high
+  liftPercent       Float          @default(0)
+  appliedToStrategy Boolean        @default(true)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@unique([platform, category, insightKey])
+  @@map("ame_learning_insights")
+}
+
+model AmeAgentLog {
+  id        String   @id @default(cuid())
+  jobName   String   // social-publish | social-analytics | ame-replenish | social-token-health | brand-crawl | manual
+  level     String   @default("info") // info | warn | error
+  status    String   @default("ok") // ok | failed | skipped
+  message   String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([jobName, createdAt])
+  @@map("ame_agent_logs")
+}

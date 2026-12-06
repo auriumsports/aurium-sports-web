@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/ame-replenish",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/cron/social-token-health",
+      "schedule": "15 2 * * *"
+    }
+  ]
+}

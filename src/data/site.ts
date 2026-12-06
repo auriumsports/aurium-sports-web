@@ -28,6 +28,8 @@ export const site = {
   instagram: "https://www.instagram.com/auriumsports/",
   facebook: "https://www.facebook.com/auriumsports/",
   tiktok: "https://www.tiktok.com/@auriumsports",
+  youtube: "https://www.youtube.com/@AuriumSports",
+  linkedin: "https://www.linkedin.com/company/auriumsports/",
   googleReviewUrl: "https://g.page/r/CZ8XbZDAyw6pEAE/review",
   osmUrl: "https://www.openstreetmap.org/?mlat=27.6915&mlon=85.3340#map=17/27.6915/85.3340",
   socialHandle: "@auriumsports",
