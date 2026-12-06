@@ -271,3 +271,95 @@ export async function exchangeGoogleAuthCode(params: {
     error?: string;
   };
 }
+
+/**
+ * TikTok OAuth v2 auto-refresh helper.
+ * Reads encrypted `{ access_token, refresh_token }`, refreshes via open.tiktokapis.com if near expiry,
+ * re-encrypts, and returns a fresh access token.
+ */
+export async function getFreshTikTokAccessToken(): Promise<{
+  accessToken: string;
+  openId: string | null;
+} | null> {
+  const prisma = getPrisma();
+  const conn = await prisma.socialConnection.findUnique({
+    where: { platform: 'tiktok' },
+  });
+  if (!conn || !conn.encryptedTokenEnvelope) return null;
+
+  const env = decryptTokenEnvelope(conn.encryptedTokenEnvelope);
+  if (!env) return null;
+
+  const expiresMs = conn.tokenExpiresAt ? conn.tokenExpiresAt.getTime() : 0;
+  const needsRefresh = !expiresMs || expiresMs - Date.now() < 5 * 60 * 1000;
+
+  if (!needsRefresh && env.access_token) {
+    return { accessToken: env.access_token, openId: conn.externalAccountId };
+  }
+
+  if (
+    !env.refresh_token ||
+    !process.env.TIKTOK_CLIENT_KEY?.trim() ||
+    !process.env.TIKTOK_CLIENT_SECRET?.trim()
+  ) {
+    return env.access_token
+      ? { accessToken: env.access_token, openId: conn.externalAccountId }
+      : null;
+  }
+
+  try {
+    const res = await fetch('https://open.tiktokapis.com/v2/oauth/token/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_key: process.env.TIKTOK_CLIENT_KEY.trim(),
+        client_secret: process.env.TIKTOK_CLIENT_SECRET.trim(),
+        grant_type: 'refresh_token',
+        refresh_token: env.refresh_token,
+      }),
+    });
+    const data = (await res.json()) as {
+      access_token?: string;
+      refresh_token?: string;
+      expires_in?: number;
+      error_description?: string;
+    };
+    if (!res.ok || !data.access_token) {
+      await prisma.socialConnection.update({
+        where: { platform: 'tiktok' },
+        data: {
+          status: 'reauth_required',
+          lastError: data.error_description || `TikTok refresh HTTP ${res.status}`,
+        },
+      });
+      return null;
+    }
+
+    const nextExpires = new Date(Date.now() + (data.expires_in || 86400) * 1000);
+    const nextEnvelope: OAuthTokenEnvelope = {
+      ...env,
+      access_token: data.access_token,
+      refresh_token: data.refresh_token || env.refresh_token,
+      expires_at: nextExpires.toISOString(),
+    };
+    await prisma.socialConnection.update({
+      where: { platform: 'tiktok' },
+      data: {
+        status: 'connected',
+        encryptedTokenEnvelope: encryptTokenEnvelope(nextEnvelope),
+        tokenExpiresAt: nextExpires,
+        lastRefreshedAt: new Date(),
+        lastError: null,
+      },
+    });
+    return { accessToken: data.access_token, openId: conn.externalAccountId };
+  } catch (err) {
+    await prisma.socialConnection.update({
+      where: { platform: 'tiktok' },
+      data: {
+        lastError: err instanceof Error ? err.message : 'TikTok refresh error',
+      },
+    });
+    return null;
+  }
+}

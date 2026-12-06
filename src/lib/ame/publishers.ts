@@ -1,6 +1,9 @@
 import { getPrisma } from '@/lib/cms/prisma';
 import { decryptTokenEnvelope } from './crypto';
-import { getFreshGoogleAccessToken } from './oauth';
+import {
+  getFreshGoogleAccessToken,
+  getFreshTikTokAccessToken,
+} from './oauth';
 import type { AmeContentCalendar, SocialConnection } from '@prisma/client';
 
 export interface PublishOutcome {
@@ -255,6 +258,104 @@ async function publishToGbp(
   };
 }
 
+async function publishToTikTok(item: AmeContentCalendar): Promise<PublishOutcome> {
+  const tokenInfo = await getFreshTikTokAccessToken();
+  if (!tokenInfo) {
+    return {
+      ok: false,
+      reauthRequired: true,
+      error: 'TikTok is not connected or token expired. Reconnect in /admin/ame.',
+    };
+  }
+  if (!item.assetUrl || !item.assetUrl.endsWith('.mp4')) {
+    return {
+      ok: false,
+      error: 'TikTok Content Posting API requires a verified public HTTPS .mp4 video URL.',
+    };
+  }
+
+  const title = `${item.hookText} ${item.hashtags.join(' ')}`.trim().slice(0, 2200);
+
+  // 1. Try Direct Post (works for PUBLIC once TikTok audit approves, or SELF_ONLY in sandbox/unaudited)
+  const directRes = await fetch(
+    'https://open.tiktokapis.com/v2/post/publish/video/init/',
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${tokenInfo.accessToken}`,
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+      body: JSON.stringify({
+        post_info: {
+          title,
+          privacy_level:
+            process.env.TIKTOK_DIRECT_POST_PUBLIC === 'true'
+              ? 'PUBLIC_TO_EVERYONE'
+              : 'SELF_ONLY',
+          disable_duet: false,
+          disable_comment: false,
+          disable_stitch: false,
+        },
+        source_info: {
+          source: 'PULL_FROM_URL',
+          video_url: item.assetUrl,
+        },
+      }),
+    }
+  );
+  const directData = (await directRes.json().catch(() => ({}))) as {
+    data?: { publish_id?: string };
+    error?: { code?: string; message?: string };
+  };
+
+  if (directRes.ok && directData.data?.publish_id && (!directData.error?.code || directData.error.code === 'ok')) {
+    return {
+      ok: true,
+      externalPostId: directData.data.publish_id,
+      externalPostUrl: 'https://www.tiktok.com/@auriumsports',
+    };
+  }
+
+  // 2. Graceful App-Review Fallback: Upload to TikTok Creator Inbox / Drafts
+  const inboxRes = await fetch(
+    'https://open.tiktokapis.com/v2/post/publish/inbox/video/init/',
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${tokenInfo.accessToken}`,
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+      body: JSON.stringify({
+        source_info: {
+          source: 'PULL_FROM_URL',
+          video_url: item.assetUrl,
+        },
+      }),
+    }
+  );
+  const inboxData = (await inboxRes.json().catch(() => ({}))) as {
+    data?: { publish_id?: string };
+    error?: { code?: string; message?: string };
+  };
+
+  if (inboxRes.ok && inboxData.data?.publish_id && (!inboxData.error?.code || inboxData.error.code === 'ok')) {
+    return {
+      ok: true,
+      externalPostId: inboxData.data.publish_id,
+      externalPostUrl: 'https://www.tiktok.com/@auriumsports',
+    };
+  }
+
+  return {
+    ok: false,
+    reauthRequired: directRes.status === 401 || inboxRes.status === 401,
+    error:
+      inboxData.error?.message ||
+      directData.error?.message ||
+      `TikTok publish HTTP ${inboxRes.status}`,
+  };
+}
+
 export async function publishCalendarItem(
   item: AmeContentCalendar
 ): Promise<PublishOutcome> {
@@ -275,13 +376,7 @@ export async function publishCalendarItem(
   if (item.platform === 'instagram') return publishToInstagram(item, conn);
   if (item.platform === 'linkedin') return publishToLinkedIn(item, conn);
   if (item.platform === 'google_business') return publishToGbp(item, conn);
-
-  if (item.platform === 'tiktok') {
-    return {
-      ok: false,
-      error: 'TikTok video upload requires approved TikTok Content Posting API credentials & public MP4 pull URL.',
-    };
-  }
+  if (item.platform === 'tiktok') return publishToTikTok(item);
   if (item.platform === 'youtube') {
     const tokenInfo = await getFreshGoogleAccessToken('youtube');
     if (!tokenInfo) {

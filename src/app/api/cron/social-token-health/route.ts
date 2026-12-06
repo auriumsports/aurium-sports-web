@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getPrisma } from '@/lib/cms/prisma';
 import { authorizeCronOrAdmin } from '@/lib/ame/cron-auth';
-import { getFreshGoogleAccessToken } from '@/lib/ame/oauth';
+import {
+  getFreshGoogleAccessToken,
+  getFreshTikTokAccessToken,
+} from '@/lib/ame/oauth';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +30,17 @@ export async function GET(req: NextRequest) {
       conn.platform === 'google_drive'
     ) {
       const fresh = await getFreshGoogleAccessToken(conn.platform);
+      if (fresh) {
+        refreshed++;
+        healthy++;
+      } else {
+        flagged++;
+      }
+      continue;
+    }
+
+    if (conn.platform === 'tiktok') {
+      const fresh = await getFreshTikTokAccessToken();
       if (fresh) {
         refreshed++;
         healthy++;
