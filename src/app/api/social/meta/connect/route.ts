@@ -4,14 +4,13 @@ import { getAppBaseUrl, issueOAuthState } from '@/lib/ame/oauth';
 
 export const dynamic = 'force-dynamic';
 
-const META_SCOPES = [
+// Default to core Page & Instagram publishing scopes; override via META_OAUTH_SCOPES if extra insights/read scopes are enabled
+const DEFAULT_META_SCOPES = [
   'business_management',
   'pages_show_list',
-  'pages_read_engagement',
   'pages_manage_posts',
   'instagram_basic',
   'instagram_content_publish',
-  'instagram_manage_insights',
 ];
 
 export async function GET(req: NextRequest) {
@@ -30,12 +29,19 @@ export async function GET(req: NextRequest) {
 
   const state = await issueOAuthState('meta');
   const redirectUri = `${getAppBaseUrl(req)}/api/social/meta/callback`;
+  const scopes = process.env.META_OAUTH_SCOPES?.trim()
+    ? process.env.META_OAUTH_SCOPES.split(',').map((s) => s.trim()).filter(Boolean)
+    : DEFAULT_META_SCOPES;
 
   const url = new URL('https://www.facebook.com/v21.0/dialog/oauth');
   url.searchParams.set('client_id', appId);
   url.searchParams.set('redirect_uri', redirectUri);
   url.searchParams.set('state', state);
-  url.searchParams.set('scope', META_SCOPES.join(','));
+  if (process.env.META_LOGIN_CONFIG_ID?.trim()) {
+    url.searchParams.set('config_id', process.env.META_LOGIN_CONFIG_ID.trim());
+  } else {
+    url.searchParams.set('scope', scopes.join(','));
+  }
   url.searchParams.set('auth_type', 'rerequest');
   url.searchParams.set('response_type', 'code');
 
