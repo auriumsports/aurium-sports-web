@@ -140,17 +140,17 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    const targetPage =
-      pages.find(
-        (p) =>
-          p.id === KNOWN_AURIUM_PAGE_ID ||
-          p.username?.toLowerCase() === 'auriumsports' ||
-          p.name?.toLowerCase().includes('aurium')
-      ) || pages[0];
+    const targetPage = pages.find(
+      (p) =>
+        p.id === KNOWN_AURIUM_PAGE_ID ||
+        p.username?.toLowerCase() === 'auriumsports' ||
+        p.name?.toLowerCase().includes('aurium')
+    );
 
     if (!targetPage) {
+      const returnedNames = pages.map((p) => `${p.name} (${p.id})`).join(', ') || 'none';
       throw new Error(
-        'No Facebook Pages returned by Meta Graph API. In the Facebook Login dialog, click "Edit previous settings" and explicitly check the Aurium Sports Page & Instagram account.'
+        `Aurium Sports Page (114011351690153) was not selected in Facebook Login (returned: ${returnedNames}). Click Connect again -> choose "Edit previous settings" -> select Business "Aurium Academy Pvt Ltd" and check ONLY the "Aurium Sports" Page & Instagram account.`
       );
     }
 
