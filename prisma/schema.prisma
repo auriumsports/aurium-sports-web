@@ -1019,3 +1019,41 @@ model AmeAgentLog {
   @@index([jobName, createdAt])
   @@map("ame_agent_logs")
 }
+
+model AmeSocialComment {
+  id                String         @id @default(cuid())
+  platform          SocialPlatform
+  externalCommentId String         @unique
+  externalPostId    String?
+  calendarItemId    String?
+  authorName        String
+  authorHandle      String?
+  commentText       String         @db.Text
+  intent            String         @default("question") // lead | question | positive | concern
+  suggestedReply    String         @db.Text
+  replyStatus       String         @default("pending") // pending | replied | ignored
+  repliedText       String?        @db.Text
+  repliedAt         DateTime?
+  commentCreatedAt  DateTime       @default(now())
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([replyStatus, createdAt])
+  @@index([platform, replyStatus])
+  @@map("ame_social_comments")
+}
+
+model AmeEvolutionLog {
+  id              String   @id @default(cuid())
+  version         String   // e.g. v1.1, v1.2
+  category        String   // weekly_audit | creative_design | traffic_insight | comment_intelligence | portable_architecture
+  title           String
+  finding         String   @db.Text
+  strategyChange  String   @db.Text
+  metricsSnapshot Json?
+  portableRule    String   @db.Text
+  createdAt       DateTime @default(now())
+
+  @@index([category, createdAt])
+  @@map("ame_evolution_logs")
+}

@@ -15,6 +15,11 @@ import {
   Play,
   FolderSync,
   XCircle,
+  Eye,
+  MessageSquare,
+  BookOpen,
+  Download,
+  Send,
 } from 'lucide-react';
 
 interface AmeOverviewData {
@@ -43,8 +48,11 @@ interface AmeOverviewData {
     allocationBucket: string;
     hookText: string;
     caption: string;
+    hashtags?: string[];
+    ctaText?: string | null;
     landingUrl?: string;
     assetUrl?: string | null;
+    assetMimeType?: string | null;
     qaScore: number | null;
     qaPassed: boolean;
     scheduledFor: string;
@@ -80,9 +88,32 @@ interface AmeOverviewData {
     brandPagesCount: number;
     topicsCount: number;
     driveAssetsCount?: number;
+    pendingCommentsCount?: number;
     scheduledCount: number;
     publishedCount: number;
   };
+  socialComments?: Array<{
+    id: string;
+    platform: string;
+    authorName: string;
+    authorHandle: string | null;
+    commentText: string;
+    intent: string;
+    suggestedReply: string;
+    replyStatus: string;
+    repliedText: string | null;
+    commentCreatedAt: string;
+  }>;
+  evolutionLogs?: Array<{
+    id: string;
+    version: string;
+    category: string;
+    title: string;
+    finding: string;
+    strategyChange: string;
+    portableRule: string;
+    createdAt: string;
+  }>;
   driveAssets?: Array<{
     id: string;
     driveFileId: string | null;
@@ -107,7 +138,7 @@ const PLATFORMS_META = [
   { key: 'google_drive', label: 'Google Drive Vault', connectUrl: '/api/admin/ame/drive/connect', disconnectUrl: '/api/admin/ame/drive/disconnect' },
 ];
 
-type TabKey = 'overview' | 'calendar' | 'drive_media' | 'studio' | 'analytics';
+type TabKey = 'overview' | 'calendar' | 'drive_media' | 'comments' | 'evolution' | 'studio' | 'analytics';
 
 export function AmeDashboard() {
   const [tab, setTab] = useState<TabKey>('overview');
@@ -116,6 +147,8 @@ export function AmeDashboard() {
   const [interactivePlatform, setInteractivePlatform] = useState<string>('instagram');
   const [interactiveStyle, setInteractiveStyle] = useState<'poll' | 'quiz' | 'qa' | 'challenge'>('poll');
   const [customHook, setCustomHook] = useState<string>('');
+  const [previewItemId, setPreviewItemId] = useState<string | null>(null);
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [data, setData] = useState<AmeOverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -318,8 +351,10 @@ export function AmeDashboard() {
               { key: 'overview', label: 'Accounts & CRON Health', icon: Link2 },
               { key: 'calendar', label: `30-Day Calendar (${data?.calendarItems.length ?? 0})`, icon: Calendar },
               { key: 'drive_media', label: `Aurium Media (${data?.driveAssets?.length ?? 0})`, icon: FolderSync },
+              { key: 'comments', label: `Comments (${data?.stats.pendingCommentsCount ?? 0})`, icon: MessageSquare },
+              { key: 'evolution', label: 'Evolution Playbook', icon: BookOpen },
               { key: 'studio', label: 'Brand Creative & Video Studio', icon: Film },
-              { key: 'analytics', label: '70/20/10 Self-Learning Analytics', icon: BarChart3 },
+              { key: 'analytics', label: '70/20/10 Analytics', icon: BarChart3 },
             ] as const
           ).map((t) => {
             const Icon = t.icon;
@@ -533,6 +568,14 @@ export function AmeDashboard() {
                     )}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewItemId(item.id)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F5F4EF] border border-[#E5E3DB] text-[#0B1210] font-bold text-[11px] hover:border-[#0B1210]"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      Preview
+                    </button>
                     {item.state !== 'PUBLISHED' && (
                       <button
                         type="button"
@@ -774,6 +817,187 @@ export function AmeDashboard() {
         </div>
       )}
 
+      {/* TAB 3C: SOCIAL COMMENTS INBOX */}
+      {tab === 'comments' && (
+        <div className="space-y-4">
+          <div className="bg-white rounded-2xl border border-[#E5E3DB] p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="display text-xl uppercase text-[#0B1210]">
+                Social Comments &amp; Lead Inbox
+              </h2>
+              <p className="text-xs text-[#5B6470]">
+                Pulls parent &amp; player comments from published Facebook &amp; Instagram posts, classifies intent, and lets you reply directly with your enrollment links.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={Boolean(busy)}
+              onClick={() => runAction('Sync Social Comments', { action: 'sync_comments' })}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B1210] text-[#FBC108] text-xs font-bold"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${busy === 'Sync Social Comments' ? 'animate-spin' : ''}`} />
+              Sync Comments Now
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {(data?.socialComments || []).length === 0 ? (
+              <div className="bg-white rounded-2xl border border-[#E5E3DB] p-10 text-center text-xs text-[#5B6470]">
+                No comments synced yet. Once posts are published to Facebook or Instagram, click <strong>Sync Comments Now</strong> to pull and reply to comments here.
+              </div>
+            ) : (
+              (data?.socialComments || []).map((c) => {
+                const draft = replyDrafts[c.id] ?? c.suggestedReply;
+                return (
+                  <div key={c.id} className="bg-white rounded-2xl border border-[#E5E3DB] p-4 space-y-3 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded-full bg-[#0B1210] text-[#FBC108] font-mono text-[10px] font-bold uppercase">
+                          {c.platform}
+                        </span>
+                        <span className="font-bold text-[#0B1210]">{c.authorName}</span>
+                        <span className="px-2 py-0.5 rounded-full bg-[#F5F4EF] border border-[#E5E3DB] font-mono text-[10px] font-bold uppercase">
+                          {c.intent}
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-mono text-[#5B6470] uppercase">
+                        {c.replyStatus} · {new Date(c.commentCreatedAt).toLocaleString()}
+                      </span>
+                    </div>
+                    <p className="text-[#0B1210] bg-[#F5F4EF]/70 p-3 rounded-xl">{c.commentText}</p>
+                    {c.replyStatus === 'replied' ? (
+                      <div className="text-[11px] text-emerald-700 font-medium">
+                        Replied: {c.repliedText}
+                      </div>
+                    ) : c.replyStatus === 'pending' ? (
+                      <div className="space-y-2">
+                        <textarea
+                          rows={2}
+                          value={draft}
+                          onChange={(e) =>
+                            setReplyDrafts((prev) => ({ ...prev, [c.id]: e.target.value }))
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-[#E5E3DB] text-xs"
+                        />
+                        <div className="flex items-center gap-2 justify-end">
+                          <button
+                            type="button"
+                            disabled={Boolean(busy)}
+                            onClick={() =>
+                              runAction('Ignore Comment', { action: 'ignore_comment', commentId: c.id })
+                            }
+                            className="px-3 py-1.5 rounded-lg border border-[#E5E3DB] text-[#5B6470] text-[11px] font-semibold"
+                          >
+                            Ignore
+                          </button>
+                          <button
+                            type="button"
+                            disabled={Boolean(busy)}
+                            onClick={() =>
+                              runAction('Reply to Comment', {
+                                action: 'reply_comment',
+                                commentId: c.id,
+                                replyText: draft,
+                              })
+                            }
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FBC108] text-[#0B1210] text-[11px] font-bold"
+                          >
+                            <Send className="w-3 h-3" />
+                            Send Reply
+                          </button>
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3D: EVOLUTION PLAYBOOK & PORTABLE BLUEPRINT */}
+      {tab === 'evolution' && (
+        <div className="space-y-4">
+          <div className="bg-white rounded-2xl border border-[#E5E3DB] p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="display text-xl uppercase text-[#0B1210]">
+                System Evolution Playbook &amp; Portable Blueprint
+              </h2>
+              <p className="text-xs text-[#5B6470]">
+                Every weekly engagement audit, creative revision, and comment-intelligence rule is documented here so you can port the evolved AME into other websites.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={Boolean(busy)}
+                onClick={() => runAction('Weekly Engagement Audit', { action: 'run_weekly_audit' })}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FBC108] text-[#0B1210] text-xs font-bold"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${busy === 'Weekly Engagement Audit' ? 'animate-spin' : ''}`} />
+                Run Weekly Audit Now
+              </button>
+              <button
+                type="button"
+                disabled={Boolean(busy)}
+                onClick={async () => {
+                  const res = await fetch('/api/admin/ame/overview', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'export_blueprint' }),
+                  });
+                  const d = (await res.json()) as { ok?: boolean; markdown?: string };
+                  if (d.ok && d.markdown) {
+                    const blob = new Blob([d.markdown], { type: 'text/markdown;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `ame-portable-blueprint-${new Date().toISOString().slice(0, 10)}.md`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B1210] text-[#FBC108] text-xs font-bold"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Export Portable Blueprint (.md)
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {(data?.evolutionLogs || []).map((ev) => (
+              <div key={ev.id} className="bg-white rounded-2xl border border-[#E5E3DB] p-4 space-y-2 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded-full bg-[#0B1210] text-[#FBC108] font-mono text-[10px] font-bold">
+                      {ev.version}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-[#F5F4EF] border border-[#E5E3DB] font-mono text-[10px] font-bold uppercase">
+                      {ev.category.replace(/_/g, ' ')}
+                    </span>
+                    <span className="font-bold text-[#0B1210]">{ev.title}</span>
+                  </div>
+                  <span className="text-[11px] font-mono text-[#5B6470]">
+                    {new Date(ev.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+                <p className="text-[#5B6470]">
+                  <strong className="text-[#0B1210]">Finding:</strong> {ev.finding}
+                </p>
+                <p className="text-[#5B6470]">
+                  <strong className="text-[#0B1210]">Strategy Revision:</strong> {ev.strategyChange}
+                </p>
+                <p className="text-[#0B1210] bg-[#F5F4EF] p-2.5 rounded-xl font-medium">
+                  Portable Rule: {ev.portableRule}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* TAB 4: SELF-LEARNING ANALYTICS */}
       {tab === 'analytics' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -832,6 +1056,127 @@ export function AmeDashboard() {
           </div>
         </div>
       )}
+      {/* SCHEDULED POST PREVIEW MODAL */}
+      {previewItemId && (() => {
+        const previewItem = (data?.calendarItems || []).find((i) => i.id === previewItemId);
+        if (!previewItem) return null;
+        const isVideo =
+          previewItem.format === 'SHORT_VIDEO' ||
+          Boolean(previewItem.assetMimeType?.startsWith('video/')) ||
+          Boolean(previewItem.assetUrl?.endsWith('.mp4'));
+        return (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl border border-[#E5E3DB] max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+              <div className="p-4 border-b border-[#E5E3DB] flex items-center justify-between bg-[#F5F4EF]">
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#0B1210] text-[#FBC108] font-mono text-[10px] font-bold uppercase">
+                    {previewItem.platform}
+                  </span>
+                  <span className="text-xs font-bold text-[#0B1210]">
+                    Scheduled Post Preview
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewItemId(null)}
+                  className="text-xs font-semibold text-[#5B6470] hover:text-[#0B1210]"
+                >
+                  Close
+                </button>
+              </div>
+
+              <div className="p-5 space-y-4 text-xs">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-full bg-[#0B1210] text-[#FBC108] flex items-center justify-center font-bold text-[11px]">
+                      AS
+                    </div>
+                    <div>
+                      <div className="font-bold text-[#0B1210]">Aurium Sports (@auriumsports)</div>
+                      <div className="text-[10px] text-[#5B6470]">
+                        {new Date(previewItem.scheduledFor).toLocaleString()} · QA {previewItem.qaScore ?? 0}/100
+                      </div>
+                    </div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full bg-[#F5F4EF] border border-[#E5E3DB] font-mono text-[10px] font-bold">
+                    {previewItem.allocationBucket}
+                  </span>
+                </div>
+
+                {previewItem.assetUrl && (
+                  <div className="rounded-xl overflow-hidden border border-[#E5E3DB] bg-black/5">
+                    {isVideo ? (
+                      <video
+                        src={previewItem.assetUrl}
+                        controls
+                        playsInline
+                        className="w-full max-h-[320px] bg-black"
+                      />
+                    ) : (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={previewItem.assetUrl}
+                        alt={previewItem.hookText}
+                        className="w-full max-h-[340px] object-cover"
+                      />
+                    )}
+                  </div>
+                )}
+
+                <div className="space-y-2 whitespace-pre-line text-[#0B1210] leading-relaxed">
+                  {previewItem.caption}
+                </div>
+
+                {previewItem.hashtags && previewItem.hashtags.length > 0 && (
+                  <div className="text-[11px] text-[#5B6470] font-medium">
+                    {previewItem.hashtags.join(' ')}
+                  </div>
+                )}
+
+                {previewItem.landingUrl && (
+                  <div className="p-3 rounded-xl bg-[#F5F4EF] border border-[#E5E3DB] flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-[10px] uppercase font-bold text-[#5B6470]">
+                        Attached Form / CTA ({previewItem.ctaText || 'Open Form'})
+                      </div>
+                      <div className="text-[11px] font-mono text-[#0B1210] truncate">
+                        {previewItem.landingUrl}
+                      </div>
+                    </div>
+                    <a
+                      href={previewItem.landingUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-3 py-1.5 rounded-lg bg-[#0B1210] text-[#FBC108] font-bold text-[11px] shrink-0"
+                    >
+                      Test Link
+                    </a>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E3DB]">
+                  {previewItem.state !== 'PUBLISHED' && (
+                    <button
+                      type="button"
+                      disabled={Boolean(busy)}
+                      onClick={async () => {
+                        await runAction('Publish Now', {
+                          action: 'publish_now',
+                          itemId: previewItem.id,
+                        });
+                        setPreviewItemId(null);
+                      }}
+                      className="px-4 py-2 rounded-xl bg-[#FBC108] text-[#0B1210] font-bold text-xs"
+                    >
+                      Publish Now
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

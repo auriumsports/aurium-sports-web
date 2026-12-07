@@ -11,7 +11,18 @@ import {
   bootstrapGoogleDriveVault,
   syncAuriumMediaFromDrive,
 } from '@/lib/ame/drive-vault';
-import { runClosedLoopLearningCycle } from '@/lib/ame/analytics-learning';
+import {
+  runClosedLoopLearningCycle,
+  runWeeklyStrategyAudit,
+} from '@/lib/ame/analytics-learning';
+import {
+  syncSocialComments,
+  replyToSocialComment,
+} from '@/lib/ame/comments-inbox';
+import {
+  ensureEvolutionPlaybookSeeded,
+  buildPortableBlueprintMarkdown,
+} from '@/lib/ame/evolution-playbook';
 import { publishCalendarItem } from '@/lib/ame/publishers';
 import type { AmeCalendarState, SocialPlatform } from '@prisma/client';
 
@@ -23,6 +34,7 @@ export async function GET() {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
+  await ensureEvolutionPlaybookSeeded();
   const prisma = getPrisma();
   const [
     settings,
@@ -34,6 +46,9 @@ export async function GET() {
     brandPagesCount,
     topicsCount,
     driveAssets,
+    socialComments,
+    evolutionLogs,
+    postPerformances,
   ] = await Promise.all([
     prisma.ameSettings.findUnique({ where: { id: 'singleton' } }),
     prisma.socialConnection.findMany({ orderBy: { platform: 'asc' } }),
@@ -59,6 +74,18 @@ export async function GET() {
       where: { approvalState: 'approved' },
       orderBy: { createdAt: 'desc' },
       take: 200,
+    }),
+    prisma.ameSocialComment.findMany({
+      orderBy: [{ replyStatus: 'asc' }, { commentCreatedAt: 'desc' }],
+      take: 60,
+    }),
+    prisma.ameEvolutionLog.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 40,
+    }),
+    prisma.amePostPerformance.findMany({
+      orderBy: { collectedAt: 'desc' },
+      take: 40,
     }),
   ]);
 
@@ -101,11 +128,15 @@ export async function GET() {
     experiments,
     cronHeartbeats,
     driveAssets,
+    socialComments,
+    evolutionLogs,
+    postPerformances,
     logs: logs.slice(0, 15),
     stats: {
       brandPagesCount,
       topicsCount,
       driveAssetsCount: driveAssets.length,
+      pendingCommentsCount: socialComments.filter((c) => c.replyStatus === 'pending').length,
       scheduledCount: calendarItems.filter((i) => i.state === 'SCHEDULED').length,
       publishedCount: calendarItems.filter((i) => i.state === 'PUBLISHED').length,
     },
@@ -128,6 +159,8 @@ export async function POST(req: NextRequest) {
     platform?: SocialPlatform;
     interactiveStyle?: InteractivePostStyle;
     customHook?: string;
+    commentId?: string;
+    replyText?: string;
   };
 
   const prisma = getPrisma();
@@ -151,6 +184,37 @@ export async function POST(req: NextRequest) {
   if (body.action === 'run_learning') {
     const result = await runClosedLoopLearningCycle();
     return NextResponse.json({ ok: true, result });
+  }
+
+  if (body.action === 'run_weekly_audit') {
+    const result = await runWeeklyStrategyAudit();
+    return NextResponse.json({ ok: true, result });
+  }
+
+  if (body.action === 'sync_comments') {
+    const result = await syncSocialComments();
+    return NextResponse.json(result, { status: result.ok ? 200 : 400 });
+  }
+
+  if (body.action === 'reply_comment' && body.commentId && body.replyText) {
+    const result = await replyToSocialComment({
+      commentId: body.commentId,
+      replyText: body.replyText,
+    });
+    return NextResponse.json(result, { status: result.ok ? 200 : 400 });
+  }
+
+  if (body.action === 'ignore_comment' && body.commentId) {
+    await prisma.ameSocialComment.update({
+      where: { id: body.commentId },
+      data: { replyStatus: 'ignored' },
+    });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (body.action === 'export_blueprint') {
+    const markdown = await buildPortableBlueprintMarkdown();
+    return NextResponse.json({ ok: true, markdown });
   }
 
   if (body.action === 'bootstrap_drive') {

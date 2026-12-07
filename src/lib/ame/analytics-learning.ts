@@ -1,4 +1,7 @@
 import { getPrisma } from '@/lib/cms/prisma';
+import { decryptTokenEnvelope } from './crypto';
+import { syncSocialComments } from './comments-inbox';
+import { ensureEvolutionPlaybookSeeded } from './evolution-playbook';
 import type { SocialPlatform } from '@prisma/client';
 
 /**
@@ -230,4 +233,212 @@ export async function runClosedLoopLearningCycle() {
   });
 
   return { performanceSnapshots: performances.length, insightsUpserted, strategiesRevised };
+}
+
+function resolveSnapshotWindow(publishedAt: Date | null): '24h' | '72h' | '7d' | '28d' {
+  if (!publishedAt) return '24h';
+  const ageHours = (Date.now() - publishedAt.getTime()) / 3600000;
+  if (ageHours >= 24 * 20) return '28d';
+  if (ageHours >= 24 * 6) return '7d';
+  if (ageHours >= 70) return '72h';
+  return '24h';
+}
+
+/**
+ * Collects real post-publish engagement metrics (likes, comments, shares, reach, impressions)
+ * from connected Meta/Instagram Graph APIs and stores `AmePostPerformance` snapshots.
+ */
+export async function collectPublishedPostMetrics(): Promise<{
+  postsChecked: number;
+  snapshotsSaved: number;
+}> {
+  const prisma = getPrisma();
+  const [publishedPosts, connections] = await Promise.all([
+    prisma.ameContentCalendar.findMany({
+      where: {
+        state: 'PUBLISHED',
+        externalPostId: { not: null },
+        platform: { in: ['facebook', 'instagram'] },
+      },
+      orderBy: { publishedAt: 'desc' },
+      take: 30,
+    }),
+    prisma.socialConnection.findMany({
+      where: { platform: { in: ['facebook', 'instagram'] }, status: 'connected' },
+    }),
+  ]);
+
+  let postsChecked = 0;
+  let snapshotsSaved = 0;
+
+  for (const post of publishedPosts) {
+    if (!post.externalPostId) continue;
+    const conn = connections.find((c) => c.platform === post.platform);
+    if (!conn?.encryptedTokenEnvelope) continue;
+    const env = decryptTokenEnvelope(conn.encryptedTokenEnvelope);
+    const token = env?.page_access_token || env?.access_token;
+    if (!token) continue;
+
+    postsChecked++;
+    let likes = 0;
+    let comments = 0;
+    let shares = 0;
+    let reach = 0;
+    let impressions = 0;
+
+    try {
+      if (post.platform === 'instagram') {
+        const res = await fetch(
+          `https://graph.facebook.com/v21.0/${encodeURIComponent(
+            post.externalPostId
+          )}?fields=like_count,comments_count&access_token=${encodeURIComponent(token)}`,
+          { cache: 'no-store' }
+        );
+        if (res.ok) {
+          const d = (await res.json()) as { like_count?: number; comments_count?: number };
+          likes = d.like_count || 0;
+          comments = d.comments_count || 0;
+        }
+        const insRes = await fetch(
+          `https://graph.facebook.com/v21.0/${encodeURIComponent(
+            post.externalPostId
+          )}/insights?metric=reach,impressions&access_token=${encodeURIComponent(token)}`,
+          { cache: 'no-store' }
+        );
+        if (insRes.ok) {
+          const ins = (await insRes.json()) as {
+            data?: Array<{ name: string; values?: Array<{ value?: number }> }>;
+          };
+          for (const m of ins.data || []) {
+            const val = Number(m.values?.[0]?.value || 0);
+            if (m.name === 'reach') reach = val;
+            if (m.name === 'impressions') impressions = val;
+          }
+        }
+      } else {
+        const res = await fetch(
+          `https://graph.facebook.com/v21.0/${encodeURIComponent(
+            post.externalPostId
+          )}?fields=likes.summary(true),comments.summary(true),shares&access_token=${encodeURIComponent(
+            token
+          )}`,
+          { cache: 'no-store' }
+        );
+        if (res.ok) {
+          const d = (await res.json()) as {
+            likes?: { summary?: { total_count?: number } };
+            comments?: { summary?: { total_count?: number } };
+            shares?: { count?: number };
+          };
+          likes = d.likes?.summary?.total_count || 0;
+          comments = d.comments?.summary?.total_count || 0;
+          shares = d.shares?.count || 0;
+        }
+      }
+
+      const scored = computeCompositePerformanceScore({
+        reach: reach || Math.max(impressions, (likes + comments * 2 + shares * 3) * 12),
+        impressions: impressions || Math.max(reach, (likes + comments * 2 + shares * 3) * 15),
+        likes,
+        comments,
+        shares,
+        saves: 0,
+        linkClicks: 0,
+        websiteSessions: 0,
+        conversions: 0,
+        platformMedianReach: 250,
+      });
+
+      const window = resolveSnapshotWindow(post.publishedAt);
+      await prisma.amePostPerformance.upsert({
+        where: {
+          calendarItemId_window: {
+            calendarItemId: post.id,
+            window,
+          },
+        },
+        update: {
+          reach,
+          impressions,
+          likes,
+          comments,
+          shares,
+          ...scored,
+          collectedAt: new Date(),
+        },
+        create: {
+          calendarItemId: post.id,
+          platform: post.platform,
+          window,
+          reach,
+          impressions,
+          likes,
+          comments,
+          shares,
+          ...scored,
+        },
+      });
+      snapshotsSaved++;
+    } catch {
+      // Skip post on transient API error
+    }
+  }
+
+  return { postsChecked, snapshotsSaved };
+}
+
+/**
+ * Constant Weekly Engagement & Strategy Audit:
+ * 1) Collects post-publish insights from Meta/IG
+ * 2) Syncs & classifies incoming social comments
+ * 3) Runs closed-loop learning to revise topic priorities
+ * 4) Documents the evolution in `ame_evolution_logs` for portability
+ */
+export async function runWeeklyStrategyAudit(): Promise<{
+  metrics: { postsChecked: number; snapshotsSaved: number };
+  comments: { synced: number; postsScanned: number };
+  learning: { performanceSnapshots: number; insightsUpserted: number; strategiesRevised: number };
+  evolutionVersion: string;
+}> {
+  await ensureEvolutionPlaybookSeeded();
+  const prisma = getPrisma();
+
+  const metrics = await collectPublishedPostMetrics();
+  const comments = await syncSocialComments();
+  const learning = await runClosedLoopLearningCycle();
+
+  const existingLogsCount = await prisma.ameEvolutionLog.count();
+  const evolutionVersion = `v1.${existingLogsCount + 1}`;
+
+  const topInsight = await prisma.ameLearningInsight.findFirst({
+    orderBy: [{ liftPercent: 'desc' }, { updatedAt: 'desc' }],
+  });
+
+  await prisma.ameEvolutionLog.create({
+    data: {
+      version: evolutionVersion,
+      category: 'weekly_audit',
+      title: `Weekly Engagement & Creative Audit (${new Date().toISOString().slice(0, 10)})`,
+      finding: `Checked ${metrics.postsChecked} published posts (${metrics.snapshotsSaved} snapshots), synced ${comments.synced} comments, and evaluated ${learning.performanceSnapshots} total performance records. Top signal: ${
+        topInsight ? `${topInsight.platform} ${topInsight.insightKey} (+${topInsight.liftPercent}%)` : 'Baseline curated calibration'
+      }.`,
+      strategyChange: `Revised ${learning.strategiesRevised} topic priority scores and refreshed ${learning.insightsUpserted} learning insights for upcoming post design.`,
+      metricsSnapshot: { metrics, comments, learning },
+      portableRule:
+        topInsight?.summary ||
+        'Continue prioritizing direct enrollment-form deep links and authentic academy photography/video over generic graphics.',
+    },
+  });
+
+  await prisma.ameAgentLog.create({
+    data: {
+      jobName: 'weekly-audit',
+      level: 'info',
+      status: 'ok',
+      message: `Weekly audit ${evolutionVersion} complete: ${metrics.snapshotsSaved} post snapshots, ${comments.synced} comments synced, ${learning.strategiesRevised} strategies revised.`,
+      details: { evolutionVersion, metrics, comments, learning },
+    },
+  });
+
+  return { metrics, comments, learning, evolutionVersion };
 }
