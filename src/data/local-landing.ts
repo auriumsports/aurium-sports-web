@@ -31,45 +31,45 @@ export const localLandingPages: Record<string, LocalLandingConfig> = {
   'football-academy-kathmandu': {
     slug: 'football-academy-kathmandu',
     route: '/football-academy-kathmandu',
-    eyebrow: 'Kathmandu Training Hubs • Ages 3–16',
+    eyebrow: 'Kathmandu Training Branches • Sinamangal, Shantinagar & Budhanilkantha',
     h1: 'Youth Football Academy in',
     accentWord: 'Kathmandu.',
     subtitle:
-      'Train at Aurium Sports (The Aurium Academy) across two verified Kathmandu hubs: Baneshwor Height HQ (Matakumari Marg) and Ace Sports Hub (Gairidhara / Sinamangal). Structured age-group coaching for boys and girls aged 3 to 16, specialist goalkeeper clinics, and B.U.S.T. sports wellbeing.',
+      'Train at Aurium Sports (The Aurium Academy) across three verified Kathmandu branches: Sinamangal (Orchid Futsal), Shantinagar (Shantinagar Futsal), and Budhanilkantha (Pasikot). Structured age-group coaching for boys and girls aged 3 to 16, specialist goalkeeper clinics, and B.U.S.T. sports wellbeing.',
     seoTitle:
-      'Youth Football Academy in Kathmandu (Ages 3–16) | Baneshwor & Gairidhara | Aurium Sports',
+      'Youth Football Academy in Kathmandu (Ages 3–16) | Sinamangal, Shantinagar & Budhanilkantha | Aurium Sports',
     seoDescription:
-      'Enroll your child at Aurium Sports in Kathmandu. Verified training hubs at Baneshwor Height HQ and Ace Sports Hub (Gairidhara/Sinamangal) for Ages 3–16, Goalkeeper Academy, and Elite squads. Book a trial today.',
+      'Enroll your child at Aurium Sports in Kathmandu. Verified training branches in Sinamangal, Shantinagar, and Budhanilkantha for Ages 3–16, Goalkeeper Academy, Girls Development, and Elite squads.',
     keywords: [
       'Football academy in Kathmandu',
       'Best football academy in Kathmandu for kids',
-      'Youth football training Baneshwor Kathmandu',
-      'Kids football coaching Gairidhara Sinamangal',
+      'Youth football training Sinamangal Shantinagar',
+      'Kids football coaching Budhanilkantha Kathmandu',
       'Goalkeeper training Kathmandu',
       'Aurium Sports Kathmandu',
     ],
     heroImage: '/images/academy.jpg',
     heroImageAlt:
-      'Youth footballers training at Aurium Sports Baneshwor Height HQ in Kathmandu, Nepal',
+      'Youth footballers training at Aurium Sports Sinamangal branch in Kathmandu, Nepal',
     enquiryKind: 'register',
-    enquiryOption: 'Kathmandu Academy Hub (Baneshwor / Ace Sports Hub)',
+    enquiryOption: 'Kathmandu Academy Branch (Sinamangal / Shantinagar / Budhanilkantha)',
     whatsappText:
-      'Hi Aurium Sports, I would like to book a football trial session in Kathmandu (Baneshwor Height or Ace Sports Hub).',
-    locationSlugs: ['baneshwor-kathmandu', 'gairidhara-kathmandu'],
-    mapQuery: 'House No. 41/11 Ka, Matakumari Marg, Baneshwor Height, Kathmandu, Nepal',
-    mapLabel: 'Baneshwor Height HQ (Matakumari Marg, Kathmandu)',
-    coordinatesLabel: '27.6915° N, 85.3340° E (Baneshwor HQ) • 27.7172° N, 85.3310° E (Ace Hub)',
+      'Hi Aurium Sports, I would like to book a football trial session in Kathmandu (Sinamangal, Shantinagar, or Budhanilkantha).',
+    locationSlugs: ['sinamangal-kathmandu', 'shantinagar-kathmandu', 'budhanilkantha-kathmandu'],
+    mapQuery: 'Orchid Futsal, Sinamangal, Kathmandu, Nepal',
+    mapLabel: 'Sinamangal Branch (Orchid Futsal, Kathmandu)',
+    coordinatesLabel: 'Sinamangal (Orchid Futsal) • Shantinagar (Shantinagar Futsal) • Budhanilkantha (Pasikot)',
     highlightsTitle: 'Why Kathmandu Families Choose Aurium Sports',
     highlights: [
       {
-        title: 'Baneshwor Height HQ (Ages 3–16 + GK Lab)',
+        title: 'Sinamangal Branch — Orchid Futsal (Ages 3–16 + GK Lab)',
         detail:
-          'Located at House No. 41/11 Ka, Matakumari Marg, Baneshwor Height—serving New Baneshwor, Old Baneshwor, Maitidevi, Battisputali, and Koteshwor with Little Ballers, Academy Prep, Foundation, Youth Development, Goalkeeper Lab, and Elite sessions.',
+          'Located at Orchid Futsal in Sinamangal—serving Sinamangal, Baneshwor, Battisputali, Tinkune, and Koteshwor with Little Ballers, Academy Prep, Foundation, Youth Development, Goalkeeper Lab, and Elite sessions.',
       },
       {
-        title: 'Ace Sports Hub (Gairidhara / Sinamangal)',
+        title: 'Shantinagar & Budhanilkantha Branches',
         detail:
-          'Convenient weekday after-school cohorts (3:30 PM – 6:30 PM) for Foundation (Ages 9–12) and Youth Development (Ages 13–16) focused on passing combinations, conditioning, and NextSportz TPR evaluation.',
+          'Shantinagar Futsal hosts Girls Development (Ages 6–16) and Foundation cohorts, while Pasikot, Budhanilkantha serves North Kathmandu families with Little Ballers and Youth Development.',
       },
       {
         title: 'B.U.S.T. Sports Science & Mental Wellbeing',
@@ -90,7 +90,7 @@ export const localLandingPages: Record<string, LocalLandingConfig> = {
       {
         question: 'Where are Aurium Sports football training hubs in Kathmandu?',
         answer:
-          'Aurium Sports operates two verified training hubs in Kathmandu: Baneshwor Height HQ (House No. 41/11 Ka, Matakumari Marg, Baneshwor Height) and Ace Sports Hub (Gairidhara / Sinamangal).',
+          'Aurium Sports operates three verified training branches in Kathmandu: Sinamangal (Orchid Futsal), Shantinagar (Shantinagar Futsal), and Budhanilkantha (Pasikot).',
       },
       {
         question: 'What age can my child join Aurium Sports in Kathmandu?',
@@ -108,45 +108,44 @@ export const localLandingPages: Record<string, LocalLandingConfig> = {
   'football-academy-lalitpur': {
     slug: 'football-academy-lalitpur',
     route: '/football-academy-lalitpur',
-    eyebrow: 'Lalitpur Training Hubs • Patan Dhoka & Khumaltar',
-    h1: 'Youth Football Academy in',
+    eyebrow: 'Nearby Valley Branches for Lalitpur Families',
+    h1: 'Youth Football Academy Near',
     accentWord: 'Lalitpur.',
     subtitle:
-      'Structured youth and girls’ football coaching across two verified Lalitpur hubs: Rato Bangala School (RBS) Hub in Patan Dhoka and Ullens / South Valley Hub in Khumaltar. Serving families from Jhamsikhel, Sanepa, Pulchowk, Kupondole, Satdobato, Hattiban, and Imadol.',
+      'Lalitpur families from Jhamsikhel, Sanepa, Kupondole, Satdobato, Hattiban, and Imadol train conveniently at our nearby Kathmandu Valley branches in Shantinagar (Shantinagar Futsal), Sinamangal (Orchid Futsal), and Sirutar (Countryside Recreation Center, Bhaktapur).',
     seoTitle:
-      'Youth Football Academy in Lalitpur (Patan Dhoka & Khumaltar) | Ages 3–16 | Aurium Sports',
+      'Youth Football Academy for Lalitpur Families | Ages 3–16 | Aurium Sports',
     seoDescription:
-      'Join Aurium Sports in Lalitpur at Rato Bangala School Hub (Patan Dhoka) and Khumaltar South Valley Hub. Little Ballers (3–5), Academy Prep (6–8), Foundation (9–12), and Girls Development (6–16).',
+      'Join Aurium Sports from Lalitpur at our nearby Shantinagar, Sinamangal, and Sirutar branches. Little Ballers (3–5), Academy Prep (6–8), Foundation (9–12), and Girls Development (6–16).',
     keywords: [
-      'Football academy in Lalitpur',
-      'Kids football training Patan Dhoka',
-      'Football classes Khumaltar Satdobato',
-      'Girls football academy Lalitpur',
-      'Rato Bangala football coaching',
+      'Kids football training Lalitpur',
+      'Football classes near Satdobato Imadol',
+      'Girls football academy Kathmandu Valley',
+      'Youth football coaching Lalitpur',
       'Aurium Sports Lalitpur',
     ],
     heroImage: '/images/school.jpg',
     heroImageAlt:
-      'Youth and girls football training at Aurium Sports Lalitpur hubs in Patan Dhoka and Khumaltar',
+      'Youth and girls football training at Aurium Sports Kathmandu Valley branches',
     enquiryKind: 'register',
-    enquiryOption: 'Lalitpur Academy Hub (Patan Dhoka RBS / Khumaltar)',
+    enquiryOption: 'Nearest Branch to Lalitpur (Shantinagar / Sirutar / Sinamangal)',
     whatsappText:
-      'Hi Aurium Sports, I would like to book a football trial session in Lalitpur (Patan Dhoka RBS Hub or Khumaltar Hub).',
-    locationSlugs: ['patan-dhoka-lalitpur', 'khumaltar-lalitpur'],
-    mapQuery: 'Rato Bangala School, Patan Dhoka, Lalitpur, Nepal',
-    mapLabel: 'Rato Bangala School (RBS) Hub — Patan Dhoka, Lalitpur',
-    coordinatesLabel: '27.6766° N, 85.3188° E (Patan Dhoka) • 27.6515° N, 85.3278° E (Khumaltar)',
-    highlightsTitle: 'Two Dedicated Football Hubs Across Lalitpur',
+      'Hi Aurium Sports, I am based in Lalitpur and would like to book a football trial session at the nearest branch (Shantinagar, Sirutar, or Sinamangal).',
+    locationSlugs: ['shantinagar-kathmandu', 'sirutar-bhaktapur', 'sinamangal-kathmandu'],
+    mapQuery: 'Shantinagar Futsal, Shantinagar, Kathmandu, Nepal',
+    mapLabel: 'Nearest Hub to Lalitpur — Shantinagar Futsal & Sirutar',
+    coordinatesLabel: 'Shantinagar (Kathmandu) • Sirutar (Bhaktapur) • Sinamangal (Kathmandu)',
+    highlightsTitle: 'Nearby Valley Branches Serving Lalitpur',
     highlights: [
       {
-        title: 'Rato Bangala School (RBS) Hub — Patan Dhoka',
+        title: 'Shantinagar Branch — Minutes from Patan',
         detail:
-          'Central Lalitpur hub hosting Girls Development (Ages 6–16) on Mon/Wed/Fri afternoons, Foundation (Ages 9–12) weekend intensives, and international tour preparation squads.',
+          'Easily accessible from Pulchowk, Kupondole, and Patan—hosting Girls Development (Ages 6–16) on Mon/Wed/Fri afternoons, Foundation (Ages 9–12) weekend intensives, and international tour preparation.',
       },
       {
-        title: 'Khumaltar / South Valley Hub (Ages 3–8)',
+        title: 'Sirutar Branch — Adjacent to Imadol & Hattiban',
         detail:
-          'Child-safe artificial turf venue dedicated to early-years motor literacy: Little Ballers (Ages 3–5) on Sat/Sun mornings and Academy Prep (Ages 6–8) on Fri afternoons and Sat mornings.',
+          'Located at Countryside Recreation Center in Sirutar, minutes from Imadol, Balkot, and Satdobato for morning and weekend grassroots training.',
       },
       {
         title: 'Safe, Supervised Campus Environments',
@@ -160,24 +159,24 @@ export const localLandingPages: Record<string, LocalLandingConfig> = {
       },
     ],
     curriculumNote:
-      'Whether your child is taking their very first touches at age 3 in Khumaltar or preparing for international tournaments at Patan Dhoka, every session balances technical mastery with joyful confidence.',
+      'Whether your child is taking their very first touches at age 3 or preparing for international tournaments, every session balances technical mastery with joyful confidence.',
     schemaType: 'Course',
-    schemaName: 'Youth Football Academy in Lalitpur (Patan Dhoka & Khumaltar) — Aurium Sports',
+    schemaName: 'Youth Football Academy for Lalitpur Families — Aurium Sports',
     faqs: [
       {
-        question: 'Where are Aurium Sports training hubs in Lalitpur?',
+        question: 'Which Aurium Sports branches are closest to Lalitpur?',
         answer:
-          'Aurium Sports trains at two Lalitpur venues: Rato Bangala School (RBS) Hub in Patan Dhoka (serving Jhamsikhel, Sanepa, Pulchowk, and Kupondole) and Ullens / South Valley Hub in Khumaltar (serving Satdobato, Hattiban, Nakhipot, and Imadol).',
+          'Lalitpur families train at our nearby Shantinagar branch (Shantinagar Futsal, minutes from Patan), Sirutar branch (Countryside Recreation Center, minutes from Imadol and Balkot), or Sinamangal branch (Orchid Futsal).',
       },
       {
-        question: 'Which Lalitpur hub is best for toddlers and young beginners (Ages 3–8)?',
+        question: 'Are there football classes for toddlers and young beginners (Ages 3–8) near Lalitpur?',
         answer:
-          'Our Khumaltar / South Valley Hub is specially set up for Little Ballers (Ages 3–5) and Academy Prep (Ages 6–8) with age-scaled mini-goals, cushioned turf, and low player-to-coach ratios.',
+          'Yes. Little Ballers (Ages 3–5) and Academy Prep (Ages 6–8) run on weekend mornings at our nearby Sinamangal, Shantinagar, and Sirutar branches with age-scaled mini-goals and low player-to-coach ratios.',
       },
       {
-        question: 'Do you offer girls’ football training in Lalitpur?',
+        question: 'Do you offer girls’ football training near Lalitpur?',
         answer:
-          'Yes. Our dedicated Girls Development Programme (Ages 6–16) trains every Monday, Wednesday, and Friday afternoon (4:30 PM – 6:00 PM) at the Rato Bangala School Hub in Patan Dhoka.',
+          'Yes. Our dedicated Girls Development Programme (Ages 6–16) trains every Monday, Wednesday, and Friday afternoon (4:30 PM – 6:00 PM) at Shantinagar Futsal, just across the river from Patan.',
       },
     ],
   },
@@ -185,39 +184,39 @@ export const localLandingPages: Record<string, LocalLandingConfig> = {
   'football-academy-bhaktapur': {
     slug: 'football-academy-bhaktapur',
     route: '/football-academy-bhaktapur',
-    eyebrow: 'Bhaktapur & East Valley Hub • Sirutar Sports Complex',
+    eyebrow: 'Bhaktapur Branches • Sirutar & Nikoshera',
     h1: 'Youth Football Academy in',
     accentWord: 'Bhaktapur.',
     subtitle:
-      'Bringing structured grassroots football coaching to Bhaktapur and the eastern Kathmandu Valley at Sirutar Sports Complex. Serving families from Sirutar, Balkot, Kaushaltar, Gatthaghar, Madhyapur Thimi, and Suryabinayak.',
+      'Bringing structured grassroots football coaching to Bhaktapur across two verified branches: Sirutar (Countryside Recreation Center) and Nikoshera (Dreams Sindhu Futsal). Serving families from Sirutar, Balkot, Kaushaltar, Gatthaghar, Nikoshera, Madhyapur Thimi, and Suryabinayak.',
     seoTitle:
-      'Youth Football Academy in Bhaktapur | Sirutar Sports Complex | Aurium Sports',
+      'Youth Football Academy in Bhaktapur | Sirutar & Nikoshera | Aurium Sports',
     seoDescription:
-      'Join Aurium Sports at Sirutar Sports Complex in Bhaktapur. Structured morning football training for boys and girls in Sirutar, Balkot, Thimi, and Kaushaltar with B.U.S.T. conditioning and Aurium Mini League play.',
+      'Join Aurium Sports in Bhaktapur at Countryside Recreation Center (Sirutar) and Dreams Sindhu Futsal (Nikoshera). Structured football training for boys and girls aged 6–16 with B.U.S.T. conditioning and Aurium Mini League play.',
     keywords: [
       'Football academy in Bhaktapur',
       'Youth football training Sirutar Bhaktapur',
-      'Kids football coaching Balkot Thimi Kaushaltar',
-      'Sirutar Sports Complex football academy',
+      'Football coaching Nikoshera Thimi Bhaktapur',
+      'Kids football coaching Balkot Kaushaltar',
       'Aurium Sports Bhaktapur',
     ],
     heroImage: '/images/tournament.jpg',
     heroImageAlt:
-      'Youth footballers training at Aurium Sports Sirutar Sports Complex hub in Bhaktapur, Nepal',
+      'Youth footballers training at Aurium Sports Bhaktapur branches in Sirutar and Nikoshera',
     enquiryKind: 'register',
-    enquiryOption: 'Bhaktapur Hub — Sirutar Sports Complex',
+    enquiryOption: 'Bhaktapur Branches — Sirutar & Nikoshera',
     whatsappText:
-      'Hi Aurium Sports, I would like to book a football trial session at Sirutar Sports Complex in Bhaktapur.',
-    locationSlugs: ['sirutar-bhaktapur'],
-    mapQuery: 'Sirutar, Bhaktapur, Nepal',
-    mapLabel: 'Sirutar Sports Complex — Sirutar, Bhaktapur',
-    coordinatesLabel: '27.6610° N, 85.3760° E (Sirutar, Bhaktapur)',
-    highlightsTitle: 'Structured East Valley Football Development',
+      'Hi Aurium Sports, I would like to book a football trial session at your Sirutar or Nikoshera branch in Bhaktapur.',
+    locationSlugs: ['sirutar-bhaktapur', 'nikoshera-bhaktapur'],
+    mapQuery: 'Countryside Recreation Center, Sirutar, Bhaktapur, Nepal',
+    mapLabel: 'Bhaktapur Branches — Sirutar & Nikoshera',
+    coordinatesLabel: 'Sirutar (Countryside Recreation Center) • Nikoshera (Dreams Sindhu Futsal)',
+    highlightsTitle: 'Structured Bhaktapur Football Development',
     highlights: [
       {
-        title: 'Pre-School Morning Cohorts (Tue / Thu / Sat)',
+        title: 'Sirutar Morning & Nikoshera After-School Cohorts',
         detail:
-          'Convenient 6:45 AM – 8:15 AM morning sessions at Sirutar Sports Complex so students build fitness, discipline, and focus before the school day begins.',
+          'Choose pre-school morning sessions (6:45 AM – 8:15 AM) at Countryside Recreation Center in Sirutar or afternoon/weekend cohorts at Dreams Sindhu Futsal in Nikoshera.',
       },
       {
         title: 'Technical Mastery & Stamina Circuits',
@@ -236,24 +235,24 @@ export const localLandingPages: Record<string, LocalLandingConfig> = {
       },
     ],
     curriculumNote:
-      'Players training at Sirutar Sports Complex have full access to inter-hub weekend friendlies across Kathmandu and Lalitpur as well as Invite-Only Elite trials.',
+      'Players training at Sirutar and Nikoshera have full access to inter-branch weekend friendlies across Kathmandu Valley as well as Invite-Only Elite trials.',
     schemaType: 'Course',
-    schemaName: 'Youth Football Academy in Bhaktapur (Sirutar Sports Complex) — Aurium Sports',
+    schemaName: 'Youth Football Academy in Bhaktapur (Sirutar & Nikoshera) — Aurium Sports',
     faqs: [
       {
         question: 'Where is Aurium Sports located in Bhaktapur?',
         answer:
-          'Our Bhaktapur training hub operates at Sirutar Sports Complex in Sirutar, Bhaktapur—easily accessible from Balkot, Kaushaltar, Gatthaghar, Thimi, and Suryabinayak.',
+          'Our Bhaktapur branches operate at Countryside Recreation Center in Sirutar and Dreams Sindhu Futsal in Nikoshera—easily accessible from Balkot, Kaushaltar, Gatthaghar, Thimi, and Suryabinayak.',
       },
       {
-        question: 'What days and times are football classes held in Sirutar, Bhaktapur?',
+        question: 'What days and times are football classes held in Bhaktapur?',
         answer:
-          'The Foundation morning cohort trains three days a week on Tuesday, Thursday, and Saturday from 6:45 AM to 8:15 AM.',
+          'Sirutar hosts Foundation morning cohorts on Tuesday, Thursday, and Saturday (6:45 AM – 8:15 AM), while Nikoshera runs afternoon and weekend sessions for Academy Prep, Foundation, and Youth Development.',
       },
       {
-        question: 'How can my child try a session at the Bhaktapur hub?',
+        question: 'How can my child try a session at the Bhaktapur branches?',
         answer:
-          'Use the "Book a Free Trial" button or message us on WhatsApp at +977-9828978044 to reserve a morning trial slot at Sirutar Sports Complex.',
+          'Use the "Book a Free Trial" button or message us on WhatsApp at +977-9828978044 to reserve a trial slot at Sirutar or Nikoshera.',
       },
     ],
   },
@@ -269,7 +268,7 @@ export const localLandingPages: Record<string, LocalLandingConfig> = {
     seoTitle:
       'Girls’ Football Academy in Nepal (Ages 6–16) | Kathmandu & Lalitpur | Aurium Sports',
     seoDescription:
-      'Enroll in Nepal’s dedicated Girls’ Football Development Programme (Ages 6–16) at Aurium Sports in Patan Dhoka, Lalitpur & Kathmandu. Safe safeguarding, ACL injury prevention, and Dana Cup / Norway Cup pathways.',
+      'Enroll in Nepal’s dedicated Girls’ Football Development Programme (Ages 6–16) at Aurium Sports in Shantinagar, Sinamangal, Sirutar, Nikoshera & Budhanilkantha. Safe safeguarding, ACL injury prevention, and Dana Cup / Norway Cup pathways.',
     keywords: [
       'Girls football academy Nepal',
       'Girls football training Kathmandu',
@@ -285,16 +284,16 @@ export const localLandingPages: Record<string, LocalLandingConfig> = {
     enquiryOption: 'Girls Development Programme (Ages 6–16)',
     whatsappText:
       'Hi Aurium Sports, I would like to book a trial for the Girls’ Football Development Programme (Ages 6–16).',
-    locationSlugs: ['patan-dhoka-lalitpur', 'baneshwor-kathmandu'],
-    mapQuery: 'Rato Bangala School, Patan Dhoka, Lalitpur, Nepal',
-    mapLabel: 'Girls Development Hub — Rato Bangala School (Patan Dhoka, Lalitpur)',
-    coordinatesLabel: '27.6766° N, 85.3188° E (Patan Dhoka Hub) • 27.6915° N, 85.3340° E (Baneshwor HQ)',
+    locationSlugs: ['shantinagar-kathmandu', 'sinamangal-kathmandu'],
+    mapQuery: 'Shantinagar Futsal, Shantinagar, Kathmandu, Nepal',
+    mapLabel: 'Girls Development Hub — Shantinagar Futsal (Kathmandu)',
+    coordinatesLabel: 'Shantinagar (Shantinagar Futsal) • Sinamangal (Orchid Futsal)',
     highlightsTitle: 'Built to Empower Every Young Female Athlete',
     highlights: [
       {
         title: 'Dedicated Girls’ Training Environment (Mon / Wed / Fri)',
         detail:
-          'Focused 90-minute afternoon sessions at Patan Dhoka (RBS Hub) for ages 6–16, while girls are equally welcomed across all age-group cohorts in Kathmandu, Lalitpur, and Bhaktapur.',
+          'Focused 90-minute afternoon sessions at Shantinagar (Shantinagar Futsal) for ages 6–16, while girls are equally welcomed across all age-group cohorts in Sinamangal, Sirutar, Nikoshera, and Budhanilkantha.',
       },
       {
         title: 'Female-Athlete Neuromuscular & ACL Injury Prevention',
@@ -325,7 +324,7 @@ export const localLandingPages: Record<string, LocalLandingConfig> = {
       {
         question: 'Where do dedicated Girls’ Football sessions take place?',
         answer:
-          'Dedicated Girls Development sessions run Monday, Wednesday, and Friday (4:30 PM – 6:00 PM) at Rato Bangala School (RBS) Hub in Patan Dhoka, Lalitpur, and girls can also train at Baneshwor Height HQ, Khumaltar, Gairidhara, and Sirutar.',
+          'Dedicated Girls Development sessions run Monday, Wednesday, and Friday (4:30 PM – 6:00 PM) at Shantinagar Futsal in Shantinagar, Kathmandu, and girls can also train across our Sinamangal, Sirutar, Nikoshera, and Budhanilkantha branches.',
       },
       {
         question: 'Do girls’ squads get international tournament opportunities?',
@@ -361,7 +360,7 @@ export const localLandingPages: Record<string, LocalLandingConfig> = {
     enquiryOption: 'Aurium SportsEd — School PE / ECA Partnership',
     whatsappText:
       'Hi Aurium Sports, we would like to discuss an Aurium SportsEd PE / ECA partnership for our school.',
-    locationSlugs: ['baneshwor-kathmandu', 'patan-dhoka-lalitpur'],
+    locationSlugs: ['sinamangal-kathmandu', 'shantinagar-kathmandu'],
     mapQuery: 'House No. 41/11 Ka, Matakumari Marg, Baneshwor Height, Kathmandu, Nepal',
     mapLabel: 'Aurium SportsEd Coordination Desk — Baneshwor Height HQ, Kathmandu',
     coordinatesLabel: 'Serving Partner Schools Across Kathmandu, Lalitpur & Bhaktapur',
@@ -437,7 +436,7 @@ export const localLandingPages: Record<string, LocalLandingConfig> = {
     enquiryOption: 'Academy Enrollment with NextSportz TPR Player Tracking',
     whatsappText:
       'Hi Aurium Sports, I would like to learn more about NextSportz TPR Player Cards and youth academy enrollment.',
-    locationSlugs: ['baneshwor-kathmandu', 'gairidhara-kathmandu'],
+    locationSlugs: ['sinamangal-kathmandu', 'budhanilkantha-kathmandu'],
     mapQuery: 'House No. 41/11 Ka, Matakumari Marg, Baneshwor Height, Kathmandu, Nepal',
     mapLabel: 'Evaluation & Analytics HQ — Baneshwor Height, Kathmandu',
     coordinatesLabel: 'Active Across All 5 Kathmandu Valley Hubs & Aurium Mini League',

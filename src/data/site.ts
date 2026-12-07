@@ -131,7 +131,7 @@ export const team: TeamMember[] = [
     name: "Aurium Sports-Ed & School ECA Unit",
     role: "Institutional School Coaching Roster",
     initials: "SE",
-    bio: "Deploys certified coaches, safeguarding standards, and structured multi-sport curricula into partner schools across Baneshwor, Jorpati, Lalitpur, and Bhaktapur.",
+    bio: "Deploys certified coaches, safeguarding standards, and structured multi-sport curricula into partner schools across Kathmandu, Lalitpur, and Bhaktapur.",
   },
 ];
 

@@ -122,9 +122,13 @@ export function AmeDashboard() {
       const oauthErr = sp.get('oauth_error');
       const connected = sp.get('connected');
       if (oauthErr) {
-        notify(false, `OAuth Error: ${oauthErr}`);
+        queueMicrotask(() => {
+          if (active) notify(false, `OAuth Error: ${oauthErr}`);
+        });
       } else if (connected) {
-        notify(true, `Connected ${connected.replace(/_/g, ' ')} successfully!`);
+        queueMicrotask(() => {
+          if (active) notify(true, `Connected ${connected.replace(/_/g, ' ')} successfully!`);
+        });
       }
     }
     fetch('/api/admin/ame/overview', { cache: 'no-store' })

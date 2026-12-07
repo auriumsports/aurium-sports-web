@@ -49,7 +49,7 @@ const homeFaqs: FAQItem[] = [
   {
     question: 'Where are Aurium Sports training grounds located in Kathmandu Valley?',
     answer:
-      'Aurium Sports operates across 5 active training grounds in Kathmandu Valley: Baneshwor Height Hub (HQ, Kathmandu), Rato Bangala School Hub (Patan Dhoka, Lalitpur), Ace Sports Hub (Gairidhara / Sinamangal, Kathmandu), Ullens / South Valley Hub (Khumaltar, Lalitpur), and Sirutar Sports Complex (Sirutar, Bhaktapur).',
+      'Aurium Sports operates across 5 active training branches in Kathmandu Valley: Sinamangal (Orchid Futsal, Kathmandu), Shantinagar (Shantinagar Futsal, Kathmandu), Sirutar (Countryside Recreation Center, Bhaktapur), Nikoshera (Dreams Sindhu Futsal, Bhaktapur), and Budhanilkantha (Pasikot, Kathmandu).',
   },
   {
     question: 'How many days per week do children train at Aurium Sports?',
@@ -74,7 +74,7 @@ const homeFaqs: FAQItem[] = [
   {
     question: 'Does Aurium Sports offer specialist goalkeeper training in Kathmandu?',
     answer:
-      'Yes, Aurium Sports runs a dedicated Goalkeeper Academy (Ages 7–16) at our Baneshwor Height Hub (HQ) focusing on shot-stopping reflexes, safe diving biomechanics, 1v1 angle narrowing, aerial box command, and sweeper-keeper distribution.',
+      'Yes, Aurium Sports runs a dedicated Goalkeeper Academy (Ages 7–16) at our Sinamangal branch (Orchid Futsal, Kathmandu) focusing on shot-stopping reflexes, safe diving biomechanics, 1v1 angle narrowing, aerial box command, and sweeper-keeper distribution.',
   },
   {
     question: 'What should a child bring to football training and how are fees structured?',

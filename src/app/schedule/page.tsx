@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     absolute: 'Football Training Locations and Timings in Kathmandu Valley | Aurium Sports',
   },
   description:
-    'Find an Aurium Sports football training location near you across 5 verified grounds in Kathmandu (Baneshwor Height, Gairidhara), Lalitpur (Patan Dhoka, Khumaltar), and Bhaktapur (Sirutar). View age groups, days, and timings.',
+    'Find an Aurium Sports football training branch near you across 5 verified locations: Sinamangal, Shantinagar, Sirutar, Nikoshera, and Budhanilkantha. View age groups, days, and timings.',
   alternates: {
     canonical: '/schedule',
   },
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     'Girls Football Nepal Training',
     'Girls Football Development Kathmandu',
     'Football Academy Baneshwor Height',
-    'Patan Dhoka Football Training Lalitpur',
+    'Football Training Sinamangal & Shantinagar',
     'Bhaktapur Youth Football Training',
     'Goalkeeper Coaching Schedule Kathmandu',
   ],

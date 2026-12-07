@@ -38,7 +38,7 @@ export const AURIUM_BRAND_GUIDELINES = {
     'Warm, disciplined, parent-trustworthy, youth-empowering, and grounded in European-inspired sports science. Never boastful, never clickbait, never pressuring young children.',
   approvedClaims: [
     'Structured youth football coaching for boys and girls aged 3 to 16 in Kathmandu Valley, Nepal.',
-    '5 active Kathmandu Valley training hubs: Baneshwor Height HQ, Patan Dhoka (RBS), Khumaltar, Gairidhara/Sinamangal (Ace Sports Hub), and Sirutar (Bhaktapur).',
+    '5 active Kathmandu Valley training branches: Sinamangal (Orchid Futsal), Shantinagar (Shantinagar Futsal), Sirutar (Countryside Recreation Center), Nikoshera (Dreams Sindhu Futsal), and Budhanilkantha (Pasikot).',
     'Signature B.U.S.T. (Breathing, Warm-Up, Stretching, Training) sports mental wellbeing and injury-prevention model.',
     'Dedicated Girls Development Programme (Ages 6–16); Aurium x Rato Bangala U14 Girls reached the 2025 Dana Cup European Quarter-Finals in Denmark.',
     'Aurium SportsEd turnkey school PE and football ECA partnerships across Kathmandu Valley.',
@@ -131,7 +131,7 @@ export function buildPublicSiteMapSnapshots(): CrawledPageSnapshot[] {
       url: `${site.url}/schedule`,
       title: 'Kathmandu Valley Training Schedule & 5 Verified Grounds',
       description:
-        'Find morning, afternoon, and weekend football cohorts across Baneshwor Height, Patan Dhoka, Khumaltar, Gairidhara, and Sirutar Bhaktapur.',
+        'Find morning, afternoon, and weekend football cohorts across Sinamangal, Shantinagar, Sirutar, Nikoshera, and Budhanilkantha.',
       category: 'location',
       valueProps: trainingLocations.map((l) => `${l.name} (${l.city})`),
       faqs: [],
@@ -279,12 +279,12 @@ export const INITIAL_AME_TOPICS = [
   },
   {
     slug: 'girls-football-dana-cup-pathway',
-    title: 'Girls’ Football in Nepal: From Patan Dhoka Training Grounds to the Dana Cup European Quarter-Finals',
+    title: 'Girls’ Football in Nepal: From Kathmandu Valley Grounds to the Dana Cup European Quarter-Finals',
     topicType: 'GEO_ENTITY',
     pillar: 'girls_football',
     landingPath: '/girls-football-academy-nepal',
-    targetAudience: 'Parents of girls aged 6–16 in Lalitpur & Kathmandu',
-    keywords: ['girls football academy Nepal', 'Dana Cup Nepal girls', 'Patan Dhoka football'],
+    targetAudience: 'Parents of girls aged 6–16 in Kathmandu Valley',
+    keywords: ['girls football academy Nepal', 'Dana Cup Nepal girls', 'Shantinagar girls football'],
     priorityScore: 95,
   },
   {
@@ -299,7 +299,7 @@ export const INITIAL_AME_TOPICS = [
   },
   {
     slug: 'five-kathmandu-valley-hubs',
-    title: 'Find Your Nearest Aurium Sports Hub: Baneshwor, Patan Dhoka, Khumaltar, Gairidhara & Sirutar Bhaktapur',
+    title: 'Find Your Nearest Aurium Sports Branch: Sinamangal, Shantinagar, Sirutar, Nikoshera & Budhanilkantha',
     topicType: 'GEO_ENTITY',
     pillar: 'youth_development',
     landingPath: '/schedule',
@@ -318,13 +318,13 @@ export const INITIAL_AME_TOPICS = [
     priorityScore: 86,
   },
   {
-    slug: 'goalkeeper-lab-baneshwor-kathmandu',
+    slug: 'goalkeeper-lab-sinamangal-kathmandu',
     title: 'Inside Kathmandu’s Specialist Goalkeeper Lab: Safe Diving, 1v1 Angles & Sweeper-Keeper Footwork',
     topicType: 'SEO_CLUSTER',
     pillar: 'youth_development',
     landingPath: '/programs/goalkeeper-academy',
     targetAudience: 'Youth goalkeepers aged 7–16 in Kathmandu Valley',
-    keywords: ['goalkeeper training Kathmandu', 'GK academy Nepal', 'Baneshwor Height football'],
+    keywords: ['goalkeeper training Kathmandu', 'GK academy Nepal', 'Sinamangal football'],
     priorityScore: 84,
   },
   {

@@ -73,9 +73,8 @@ export const parentGuides: GuideArticle[] = [
           'Consistency is the secret to athletic progress, and Kathmandu Valley traffic can quickly derail a child’s routine if the pitch is too far from home or school. Choosing a nearby hub with reliable morning, after-school, or weekend timings keeps attendance enjoyable for the whole family.',
         ],
         bullets: [
-          'Kathmandu Hubs: Baneshwor Height HQ (Matakumari Marg) for Ages 3–16 & GK Lab, plus Ace Sports Hub (Gairidhara / Sinamangal) for weekday after-school cohorts',
-          'Lalitpur Hubs: Rato Bangala School (RBS) Hub in Patan Dhoka (Girls Development & Foundation) and Ullens / South Valley Hub in Khumaltar (Little Ballers & Academy Prep)',
-          'Bhaktapur Hub: Sirutar Sports Complex for East Valley pre-school morning cohorts (Tue / Thu / Sat)',
+          'Kathmandu Branches: Sinamangal (Orchid Futsal) for Ages 3–16 & GK Lab, Shantinagar (Shantinagar Futsal) for Girls Development & Foundation/Youth cohorts, and Budhanilkantha (Pasikot) for North Kathmandu players',
+          'Bhaktapur Branches: Sirutar (Countryside Recreation Center) for pre-school morning cohorts and Nikoshera (Dreams Sindhu Futsal) for after-school and weekend sessions',
         ],
       },
       {

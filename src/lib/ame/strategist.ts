@@ -95,7 +95,7 @@ function buildPlatformNativeCaption(params: {
 
   if (params.platform === 'google_business') {
     return {
-      caption: `${params.hook}\n\nTrain with Aurium Sports across Baneshwor Height HQ, Patan Dhoka, Khumaltar, Gairidhara, and Sirutar (Bhaktapur). Ages 3–16 welcome, including beginners. WhatsApp +977-9828978044 or visit ${params.landingUrl}`,
+      caption: `${params.hook}\n\nTrain with Aurium Sports across Sinamangal, Shantinagar, Sirutar, Nikoshera, and Budhanilkantha. Ages 3–16 welcome, including beginners. WhatsApp +977-9828978044 or visit ${params.landingUrl}`,
       hashtags: [],
     };
   }

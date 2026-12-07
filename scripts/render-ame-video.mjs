@@ -81,7 +81,7 @@ const feedSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="10
   <text x="190" y="148" fill="#E5E3DB" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="600">AURIUM SPORTS · KATHMANDU VALLEY</text>
   <text x="72" y="380" fill="#FFFFFF" font-family="Helvetica, Arial, sans-serif" font-size="64" font-weight="800">5 VERIFIED HUBS.</text>
   <text x="72" y="458" fill="#FBC108" font-family="Helvetica, Arial, sans-serif" font-size="64" font-weight="800">1 COMPLETE PATHWAY.</text>
-  <text x="72" y="550" fill="#F5F4EF" font-family="Helvetica, Arial, sans-serif" font-size="28">Baneshwor · Patan Dhoka · Khumaltar · Gairidhara · Sirutar</text>
+  <text x="72" y="550" fill="#F5F4EF" font-family="Helvetica, Arial, sans-serif" font-size="28">Sinamangal · Shantinagar · Sirutar · Nikoshera · Budhanilkantha</text>
   <text x="72" y="596" fill="#F5F4EF" font-family="Helvetica, Arial, sans-serif" font-size="28">B.U.S.T. Wellbeing · Girls’ Football · NextSportz TPR Cards</text>
   <rect x="72" y="896" width="410" height="62" rx="31" fill="#FBC108"/>
   <text x="108" y="936" fill="#0B1210" font-family="Helvetica, Arial, sans-serif" font-size="24" font-weight="800">BOOK A FREE TRIAL →</text>

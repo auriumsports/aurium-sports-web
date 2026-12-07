@@ -164,7 +164,7 @@ renderSvgToPng(
     900,
     'YOUTH FOOTBALL ACADEMY · AGES 3–16',
     'LITTLE BALLERS TO ELITE',
-    'Baneshwor · Patan Dhoka · Khumaltar · Gairidhara · Sirutar Bhaktapur',
+    'Sinamangal · Shantinagar · Sirutar · Nikoshera · Budhanilkantha',
     'Book a Free Trial  ·  WhatsApp +977-9828978044  ·  auriumsports.com/schedule'
   ),
   path.join(OUT_DIR, 'gbp-showcase-1-youth-academy-1200x900.png'),
@@ -179,7 +179,7 @@ renderSvgToPng(
     'GIRLS’ FOOTBALL DEVELOPMENT · AGES 6–16',
     'EMPOWERING GIRLS IN NEPAL',
     'Safe Coaching · ACL Prevention · Dana Cup 2025 European Quarter-Finalists',
-    'Patan Dhoka (RBS Hub) & Valley Hubs  ·  auriumsports.com/girls-football-academy-nepal'
+    'Shantinagar & Valley Branches  ·  auriumsports.com/girls-football-academy-nepal'
   ),
   path.join(OUT_DIR, 'gbp-showcase-2-girls-football-1200x900.png'),
   1200,

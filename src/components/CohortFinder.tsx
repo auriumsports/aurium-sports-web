@@ -19,7 +19,7 @@ import {
 
 type AgeBracket = '3-5' | '6-8' | '9-12' | '13-16';
 type TrackFocus = 'all-round' | 'girls' | 'goalkeeper';
-type ValleyArea = 'All' | 'Kathmandu Central' | 'Lalitpur' | 'Bhaktapur';
+type ValleyArea = 'All' | 'Kathmandu' | 'Budhanilkantha' | 'Bhaktapur';
 
 const AGE_OPTIONS: { key: AgeBracket; label: string; sub: string }[] = [
   { key: '3-5', label: 'Ages 3–5', sub: 'Early Years' },
@@ -36,8 +36,8 @@ const FOCUS_OPTIONS: { key: TrackFocus; label: string }[] = [
 
 const AREA_OPTIONS: ValleyArea[] = [
   'All',
-  'Kathmandu Central',
-  'Lalitpur',
+  'Kathmandu',
+  'Budhanilkantha',
   'Bhaktapur',
 ];
 

@@ -105,10 +105,10 @@ export function ScheduleLocationFinder() {
               onChange={(e) => setSelectedArea(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-ink/15 bg-chalk text-ink focus:outline-none focus:border-gold-deep"
             >
-              <option value="All">All Training Locations (Valley-Wide)</option>
-              <option value="Kathmandu Central">Kathmandu Central (Baneshwor & Ace)</option>
-              <option value="Lalitpur">Lalitpur (Patan Dhoka & Khumaltar)</option>
-              <option value="Bhaktapur">Bhaktapur (Sirutar Complex)</option>
+              <option value="All">All Training Branches (5 Locations)</option>
+              <option value="Kathmandu">Kathmandu (Sinamangal & Shantinagar)</option>
+              <option value="Budhanilkantha">Budhanilkantha (Pasikot)</option>
+              <option value="Bhaktapur">Bhaktapur (Sirutar & Nikoshera)</option>
             </select>
           </div>
 

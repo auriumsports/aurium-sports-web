@@ -78,7 +78,7 @@ export const fieldsByKind: Record<EnquiryKind, Field[]> = {
     },
     { name: "guardian", label: "Parent / guardian name", type: "text", required: true, autoComplete: "name" },
     ...contact,
-    { name: "message", label: "Anything we should know?", type: "textarea", placeholder: "Preferred ground (Baneshwor, Patan Dhoka, Bhaktapur), school, or medical notes…" },
+    { name: "message", label: "Anything we should know?", type: "textarea", placeholder: "Preferred branch (Sinamangal, Shantinagar, Sirutar, Nikoshera, Budhanilkantha), school, or medical notes…" },
   ],
   inquiry: [
     { name: "name", label: "Your name", type: "text", required: true, autoComplete: "name", half: true },

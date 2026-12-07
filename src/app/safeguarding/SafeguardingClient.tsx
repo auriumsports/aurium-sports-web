@@ -163,7 +163,7 @@ export function SafeguardingClient() {
                 Safety In Every Drill, Every Session, Every Venue.
               </h2>
               <p className="text-sm sm:text-base text-muted font-sans leading-relaxed">
-                Whether training at our central Baneshwor Height headquarters or running after-school programs at partner institutions like Rato Bangala School, Ullens, and Ace, every venue conforms to strict hazard inspections before play commences.
+                Whether training at our 5 academy branches in Sinamangal, Shantinagar, Sirutar, Nikoshera, and Budhanilkantha or running after-school programs at partner institutions, every venue conforms to strict hazard inspections before play commences.
               </p>
 
               <div className="space-y-3 pt-2">

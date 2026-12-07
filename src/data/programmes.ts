@@ -97,7 +97,7 @@ export const playerProgrammes: PlayerProgramme[] = [
     seoTitle:
       'Little Ballers (Ages 3–5) | Kids Football Classes in Kathmandu | Aurium Sports',
     seoDescription:
-      'Fun, structured early-years football classes for 3, 4, and 5-year-olds in Kathmandu (Baneshwor Height) and Lalitpur (Khumaltar). Build agility, balance, coordination, and ball confidence.',
+      'Fun, structured early-years football classes for 3, 4, and 5-year-olds in Sinamangal and Budhanilkantha, Kathmandu. Build agility, balance, coordination, and ball confidence.',
     primaryKeyword: 'Football Classes for 5 Year Olds Kathmandu',
     secondaryKeywords: [
       'Football Coaching for 3 Year Olds Nepal',
@@ -140,7 +140,7 @@ export const playerProgrammes: PlayerProgramme[] = [
       {
         question: 'Where do Little Ballers (Ages 3–5) sessions take place?',
         answer:
-          'Little Ballers weekend cohorts currently run on Saturday and Sunday mornings at our Baneshwor Height Hub (HQ, Kathmandu) and Ullens / South Valley Hub (Khumaltar, Lalitpur).',
+          'Little Ballers weekend cohorts currently run on Saturday and Sunday mornings at our Sinamangal (Orchid Futsal, Kathmandu) and Budhanilkantha (Pasikot, Kathmandu) branches.',
       },
     ],
   },
@@ -211,7 +211,7 @@ export const playerProgrammes: PlayerProgramme[] = [
       {
         question: 'Which training grounds host Academy Prep (Ages 6–8)?',
         answer:
-          'Academy Prep runs at Baneshwor Height Hub (HQ, Kathmandu) on Tuesday, Thursday, and Saturday mornings and at Ullens / South Valley Hub (Khumaltar, Lalitpur) on Friday afternoons and Saturday mornings.',
+          'Academy Prep runs at Sinamangal (Orchid Futsal, Kathmandu) on Tuesday, Thursday, and Saturday mornings and at Nikoshera (Dreams Sindhu Futsal, Bhaktapur) on Friday afternoons and Saturday mornings.',
       },
     ],
   },
@@ -239,7 +239,7 @@ export const playerProgrammes: PlayerProgramme[] = [
     seoTitle:
       'Foundation Football Programme (Ages 9–12) | Youth Football Coaching Kathmandu | Aurium Sports',
     seoDescription:
-      'Enroll players aged 9 to 12 in Aurium Sports Foundation football squads across Baneshwor, Patan Dhoka, Gairidhara, and Sirutar Bhaktapur. Technical mastery, positional play, and NextSportz TPR tracking.',
+      'Enroll players aged 9 to 12 in Aurium Sports Foundation football squads across Sinamangal, Shantinagar, Sirutar, Nikoshera, and Budhanilkantha. Technical mastery, positional play, and NextSportz TPR tracking.',
     primaryKeyword: 'Football Training Ages 9–12 Nepal',
     secondaryKeywords: [
       'Junior Football Development Kathmandu',
@@ -275,7 +275,7 @@ export const playerProgrammes: PlayerProgramme[] = [
       {
         question: 'Where are Foundation (Ages 9–12) training sessions available?',
         answer:
-          'Foundation cohorts operate across 4 Kathmandu Valley venues: Baneshwor Height Hub (HQ), Rato Bangala School Hub (Patan Dhoka, Lalitpur), Ace Sports Hub (Gairidhara, Kathmandu), and Sirutar Sports Complex (Bhaktapur).',
+          'Foundation cohorts operate across our Kathmandu Valley branches: Sinamangal (Orchid Futsal), Shantinagar (Shantinagar Futsal), Sirutar (Countryside Recreation Center, Bhaktapur), and Nikoshera (Dreams Sindhu Futsal, Bhaktapur).',
       },
       {
         question: 'Do Foundation players get to play competitive matches?',
@@ -344,7 +344,7 @@ export const playerProgrammes: PlayerProgramme[] = [
       {
         question: 'How does the Youth Development (Ages 13–16) programme prepare teenagers for competitive football?',
         answer:
-          'Players train three times weekly at Baneshwor Height HQ and Ace Sports Hub in tactical systems, physical conditioning, and mental composure, competing regularly in the Aurium Mini League (U-14 and U-16), Aurium International Cup, and overseas tour trials.',
+          'Players train three times weekly at Sinamangal and Budhanilkantha in tactical systems, physical conditioning, and mental composure, competing regularly in the Aurium Mini League (U-14 and U-16), Aurium International Cup, and overseas tour trials.',
       },
     ],
   },
@@ -408,7 +408,7 @@ export const playerProgrammes: PlayerProgramme[] = [
       {
         question: 'Where and when does specialist goalkeeper coaching take place in Kathmandu?',
         answer:
-          'Our Specialist Goalkeeping & Reflex Lab trains at the Baneshwor Height Hub (HQ, Kathmandu) on Tuesday, Thursday, and Saturday mornings (7:00 AM – 8:30 AM), alongside integration into outfield squad matchdays.',
+          'Our Specialist Goalkeeping & Reflex Lab trains at our Sinamangal branch (Orchid Futsal, Kathmandu) on Tuesday, Thursday, and Saturday mornings (7:00 AM – 8:30 AM), alongside integration into outfield squad matchdays.',
       },
       {
         question: 'Can a child who is new to goalkeeping join the GK programme?',
@@ -483,7 +483,7 @@ export const playerProgrammes: PlayerProgramme[] = [
       {
         question: 'Where do the dedicated Girls Development sessions take place?',
         answer:
-          'Our dedicated Girls Development cohort trains at the Rato Bangala School (RBS) Hub in Patan Dhoka, Lalitpur on Monday, Wednesday, and Friday afternoons (4:30 PM – 6:00 PM), while girls are also welcome in all age-group cohorts across Baneshwor, Khumaltar, Gairidhara, and Sirutar.',
+          'Our dedicated Girls Development cohort trains at Shantinagar Futsal in Shantinagar, Kathmandu on Monday, Wednesday, and Friday afternoons (4:30 PM – 6:00 PM), while girls are also welcome in all age-group cohorts across Sinamangal, Sirutar, Nikoshera, and Budhanilkantha.',
       },
     ],
   },
@@ -608,31 +608,31 @@ export const parentPlayerTestimonials: Testimonial[] = [
     role: 'Academy Parent • Father of Aarav (Age 7)',
     childName: 'Aarav',
     affiliationType: 'Academy Parent',
-    venueOrSchool: 'Baneshwor Height Hub (HQ)',
+    venueOrSchool: 'Sinamangal Branch (Orchid Futsal)',
     programmeTag: 'Academy Prep (Ages 6–8)',
     location: 'Baneshwor Height, Kathmandu',
     type: 'parent',
   },
   {
     quote:
-      'What sets the Patan Dhoka training venue apart is how tactically structured every 90-minute session is. Siwani used to panic whenever opponents pressed her in midfield, but the coaches drilled third-man passing triangles, body orientation, and B.U.S.T. breathing resets. Watching her play with her head up and dictate tempo during the Dana Cup selection trials made our whole family proud.',
+      'What sets the Shantinagar training branch apart is how tactically structured every 90-minute session is. Siwani used to panic whenever opponents pressed her in midfield, but the coaches drilled third-man passing triangles, body orientation, and B.U.S.T. breathing resets. Watching her play with her head up and dictate tempo during the Dana Cup selection trials made our whole family proud.',
     role: 'Academy Parent • Mother of Siwani (Age 13)',
     childName: 'Siwani',
     affiliationType: 'Training Venue',
-    venueOrSchool: 'Rato Bangala School (RBS) Hub • Patan Dhoka',
+    venueOrSchool: 'Shantinagar Branch (Shantinagar Futsal)',
     programmeTag: 'Girls Development (Ages 6–16)',
-    location: 'Patan Dhoka, Lalitpur',
+    location: 'Shantinagar, Kathmandu',
     type: 'parent',
   },
   {
     quote:
-      'At age 4, Reyansh was shy around larger groups, so we enrolled him in Little Ballers at the Khumaltar turf. Instead of making toddlers stand in long queues, every child has a ball at their feet the entire hour. Through story-based agility mazes, sole-taps, and balance games, his motor coordination, spatial awareness, and social confidence have blossomed.',
+      'At age 4, Reyansh was shy around larger groups, so we enrolled him in Little Ballers at our Budhanilkantha branch. Instead of making toddlers stand in long queues, every child has a ball at their feet the entire hour. Through story-based agility mazes, sole-taps, and balance games, his motor coordination, spatial awareness, and social confidence have blossomed.',
     role: 'Academy Parent • Mother of Reyansh (Age 4)',
     childName: 'Reyansh',
     affiliationType: 'Training Venue',
-    venueOrSchool: 'Ullens / South Valley Hub • Khumaltar',
+    venueOrSchool: 'Budhanilkantha Branch (Pasikot)',
     programmeTag: 'Little Ballers (Ages 3–5)',
-    location: 'Khumaltar, Lalitpur',
+    location: 'Budhanilkantha, Kathmandu',
     type: 'parent',
   },
   {
@@ -641,7 +641,7 @@ export const parentPlayerTestimonials: Testimonial[] = [
     role: 'Academy Parent • Father of Prayash (Age 10)',
     childName: 'Prayash',
     affiliationType: 'Academy Parent',
-    venueOrSchool: 'Baneshwor Height Hub (HQ) & RBS Hub',
+    venueOrSchool: 'Sinamangal & Shantinagar Branches',
     programmeTag: 'Elite — Invite Only (Ages 7+)',
     location: 'Kathmandu Valley',
     type: 'parent',
@@ -654,7 +654,7 @@ export const parentPlayerTestimonials: Testimonial[] = [
     affiliationType: 'Partner School',
     venueOrSchool: 'Rato Bangala School (Partner School)',
     programmeTag: 'School Programme & Girls Pathway',
-    location: 'Patan Dhoka, Lalitpur',
+    location: 'Shantinagar, Kathmandu',
     type: 'parent',
   },
   {
@@ -663,29 +663,29 @@ export const parentPlayerTestimonials: Testimonial[] = [
     role: 'Academy Parent • Father of Kushal (Age 12)',
     childName: 'Kushal',
     affiliationType: 'Training Venue',
-    venueOrSchool: 'Baneshwor Height Hub (HQ) • GK Reflex Lab',
+    venueOrSchool: 'Sinamangal Branch • GK Reflex Lab',
     programmeTag: 'Goalkeeper (Ages 7–16)',
     location: 'Baneshwor Height, Kathmandu',
     type: 'parent',
   },
   {
     quote:
-      'The weekday after-school cohort at Ace Sports Hub fits our schedule seamlessly. Vivaan has learned the difference between just kicking the ball away and playing out from the back with composure. The coaches emphasize 1v1 defensive delay—staying on the balls of his feet, jockeying wingers onto their weaker side, and winning possession cleanly without reckless lunges.',
+      'The weekday after-school cohort at Nikoshera fits our schedule seamlessly. Vivaan has learned the difference between just kicking the ball away and playing out from the back with composure. The coaches emphasize 1v1 defensive delay—staying on the balls of his feet, jockeying wingers onto their weaker side, and winning possession cleanly without reckless lunges.',
     role: 'Academy Parent • Father of Vivaan (Age 11)',
     childName: 'Vivaan',
     affiliationType: 'Training Venue',
-    venueOrSchool: 'Ace Sports Hub • Gairidhara / Sinamangal',
+    venueOrSchool: 'Nikoshera Branch (Dreams Sindhu Futsal)',
     programmeTag: 'Foundation (Ages 9–12)',
-    location: 'Gairidhara, Kathmandu',
+    location: 'Nikoshera, Bhaktapur',
     type: 'parent',
   },
   {
     quote:
-      'Having the Sirutar Sports Complex training ground right in Bhaktapur has been a game-changer for East Valley parents. Siddhant trains three mornings a week before school. His first-touch cushion under aerial balls, off-the-ball movement into half-spaces, and stamina in the Aurium Mini League have improved dramatically, and he starts every school day energized.',
+      'Having the Sirutar branch right in Bhaktapur has been a game-changer for East Valley parents. Siddhant trains three mornings a week before school. His first-touch cushion under aerial balls, off-the-ball movement into half-spaces, and stamina in the Aurium Mini League have improved dramatically, and he starts every school day energized.',
     role: 'Academy Parent • Mother of Siddhant (Age 11)',
     childName: 'Siddhant',
     affiliationType: 'Training Venue',
-    venueOrSchool: 'Sirutar Sports Complex • Bhaktapur',
+    venueOrSchool: 'Sirutar Branch (Countryside Recreation Center)',
     programmeTag: 'Foundation (Ages 9–12)',
     location: 'Sirutar, Bhaktapur',
     type: 'parent',
@@ -707,9 +707,9 @@ export const parentPlayerTestimonials: Testimonial[] = [
     role: 'Academy Parent • Father of Tenzing (Age 15)',
     childName: 'Tenzing',
     affiliationType: 'Academy Parent',
-    venueOrSchool: 'Baneshwor Height Hub & Ace Sports Hub',
+    venueOrSchool: 'Sinamangal & Shantinagar Branches',
     programmeTag: 'Youth Development (Ages 13–16)',
-    location: 'Kathmandu Central',
+    location: 'Kathmandu',
     type: 'parent',
   },
   {

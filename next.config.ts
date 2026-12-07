@@ -62,6 +62,26 @@ const nextConfig: NextConfig = {
         statusCode: 301,
       },
       {
+        source: "/locations/baneshwor-kathmandu",
+        destination: "/locations/shantinagar-kathmandu",
+        statusCode: 301,
+      },
+      {
+        source: "/locations/gairidhara-kathmandu",
+        destination: "/locations/sinamangal-kathmandu",
+        statusCode: 301,
+      },
+      {
+        source: "/locations/patan-dhoka-lalitpur",
+        destination: "/schedule",
+        statusCode: 301,
+      },
+      {
+        source: "/locations/khumaltar-lalitpur",
+        destination: "/schedule",
+        statusCode: 301,
+      },
+      {
         source: "/academy",
         destination: "/services/academy",
         statusCode: 301,

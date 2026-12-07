@@ -24,58 +24,61 @@
 
 ---
 
-## 2. Five Verified Kathmandu Valley Training Hubs & Weekly Schedules
+## 2. Five Verified Kathmandu Valley Training Branches & Weekly Schedules
 
-### 1) Baneshwor Height Hub (HQ — Kathmandu)
-- **Address:** House No. 41/11 Ka, Matakumari Marg, Baneshwor Height, Kathmandu 44600, Nepal
-- **GPS:** 27.6915, 85.3340
-- **Areas Served:** New Baneshwor, Old Baneshwor, Maitidevi, Battisputali, Koteshwor
+### 1) Sinamangal Branch — Orchid Futsal (Kathmandu)
+- **Address:** Orchid Futsal, Sinamangal, Kathmandu 44600, Nepal
+- **GPS:** 27.6980, 85.3490
+- **Areas Served:** Sinamangal, Baneshwor, Battisputali, Tinkune, Koteshwor
 - **Cohorts & Timings:**
   - Little Ballers (Ages 3–5): Saturday & Sunday, 8:30 AM – 9:30 AM
-  - Academy Prep (Ages 6–8): Tuesday, Thursday, Saturday, 6:30 AM – 7:45 AM
-  - Foundation (Ages 9–12): Monday, Wednesday, Friday, 4:15 PM – 5:45 PM
+  - Academy Prep (Ages 6–8): Tuesday, Thursday, Saturday, 7:00 AM – 8:15 AM
+  - Foundation (Ages 9–12): Monday, Wednesday, Friday, 4:00 PM – 5:30 PM
   - Youth Development (Ages 13–16): Tuesday, Thursday, Sunday, 4:30 PM – 6:00 PM
   - Goalkeeper Academy (Ages 7–16): Tuesday, Thursday, Saturday, 7:00 AM – 8:30 AM
   - Elite — Invite Only (Ages 7+): Wednesday, Saturday, Sunday (Additional 90-min high-performance sessions)
-- **Hub Page:** https://www.auriumsports.com/locations/baneshwor-kathmandu
+- **Branch Page:** https://www.auriumsports.com/locations/sinamangal-kathmandu
 - **Kathmandu Landing Page:** https://www.auriumsports.com/football-academy-kathmandu
 
-### 2) Rato Bangala School (RBS) Hub (Patan Dhoka — Lalitpur)
-- **Address:** Patan Dhoka, Lalitpur 44700, Nepal
-- **GPS:** 27.6766, 85.3188
-- **Areas Served:** Patan Dhoka, Jhamsikhel, Sanepa, Kupondole, Pulchowk, Mangal Bazar
+### 2) Shantinagar Branch — Shantinagar Futsal (Kathmandu)
+- **Address:** Shantinagar Futsal, Shantinagar, Kathmandu 44600, Nepal
+- **GPS:** 27.6889, 85.3458
+- **Areas Served:** Shantinagar, New Baneshwor, Minbhawan, Aloknagar, Tinkune, Patan-adjacent areas
 - **Cohorts & Timings:**
   - Girls Development (Ages 6–16): Monday, Wednesday, Friday, 4:30 PM – 6:00 PM
-  - Foundation (Ages 9–12): Saturday & Sunday, 7:30 AM – 9:00 AM
+  - Foundation (Ages 9–12): Saturday & Sunday, 8:00 AM – 9:30 AM
   - Elite & International Tour Preparation Squads (Dana Cup, Norway Cup, Yangshuo Cup)
-- **Hub Page:** https://www.auriumsports.com/locations/patan-dhoka-lalitpur
-- **Lalitpur Landing Page:** https://www.auriumsports.com/football-academy-lalitpur
+- **Branch Page:** https://www.auriumsports.com/locations/shantinagar-kathmandu
+- **Kathmandu Landing Page:** https://www.auriumsports.com/football-academy-kathmandu
 
-### 3) Ullens / South Valley Hub (Khumaltar — Lalitpur)
-- **Address:** Khumaltar, Lalitpur 44700, Nepal
-- **GPS:** 27.6515, 85.3278
-- **Areas Served:** Khumaltar, Satdobato, Hattiban, Nakhipot, Imadol, Jawlakhel
-- **Cohorts & Timings:**
-  - Little Ballers (Ages 3–5): Saturday & Sunday, 9:00 AM – 10:00 AM
-  - Academy Prep (Ages 6–8): Friday (3:45 PM – 5:00 PM) & Saturday (8:00 AM – 9:15 AM)
-- **Hub Page:** https://www.auriumsports.com/locations/khumaltar-lalitpur
-
-### 4) Ace Sports Hub (Gairidhara / Sinamangal — Kathmandu)
-- **Address:** Ace Higher Secondary / College, Gairidhara / Sinamangal, Kathmandu 44600, Nepal
-- **GPS:** 27.7172, 85.3310
-- **Cohorts & Timings:**
-  - Foundation (Ages 9–12): Monday, Tuesday, Thursday, 3:30 PM – 5:00 PM
-  - Youth Development (Ages 13–16): Monday, Wednesday, Thursday, 5:00 PM – 6:30 PM
-- **Hub Page:** https://www.auriumsports.com/locations/gairidhara-kathmandu
-
-### 5) Sirutar Sports Complex (Sirutar — Bhaktapur)
-- **Address:** Sirutar, Bhaktapur 44800, Nepal
-- **GPS:** 27.6610, 85.3760
-- **Areas Served:** Sirutar, Balkot, Kaushaltar, Gatthaghar, Madhyapur Thimi, Suryabinayak
+### 3) Sirutar Branch — Countryside Recreation Center (Bhaktapur)
+- **Address:** Countryside Recreation Center, Sirutar, Bhaktapur 44800, Nepal
+- **GPS:** 27.6495, 85.3672
+- **Areas Served:** Sirutar, Balkot, Kaushaltar, Gatthaghar, Imadol, Suryabinayak
 - **Cohorts & Timings:**
   - Foundation (Ages 9–12): Tuesday, Thursday, Saturday, 6:45 AM – 8:15 AM
-- **Hub Page:** https://www.auriumsports.com/locations/sirutar-bhaktapur
+- **Branch Page:** https://www.auriumsports.com/locations/sirutar-bhaktapur
 - **Bhaktapur Landing Page:** https://www.auriumsports.com/football-academy-bhaktapur
+
+### 4) Nikoshera Branch — Dreams Sindhu Futsal (Bhaktapur)
+- **Address:** Dreams Sindhu Futsal, Nikoshera, Bhaktapur 44800, Nepal
+- **GPS:** 27.6810, 85.3980
+- **Areas Served:** Nikoshera, Madhyapur Thimi, Bode, Sallaghari, Kaushaltar, Bhaktapur
+- **Cohorts & Timings:**
+  - Academy Prep (Ages 6–8): Friday (3:45 PM – 5:00 PM) & Saturday (8:00 AM – 9:15 AM)
+  - Foundation (Ages 9–12): Monday, Wednesday, Friday, 4:00 PM – 5:30 PM
+- **Branch Page:** https://www.auriumsports.com/locations/nikoshera-bhaktapur
+- **Bhaktapur Landing Page:** https://www.auriumsports.com/football-academy-bhaktapur
+
+### 5) Budhanilkantha Branch — Pasikot (Kathmandu)
+- **Address:** Pasikot, Budhanilkantha, Kathmandu 44600, Nepal
+- **GPS:** 27.7680, 85.3560
+- **Areas Served:** Budhanilkantha, Pasikot, Hattigauda, Chapali, Bansbari, Maharajgunj
+- **Cohorts & Timings:**
+  - Little Ballers (Ages 3–5): Saturday & Sunday, 9:00 AM – 10:00 AM
+  - Youth Development (Ages 13–16): Monday, Wednesday, Thursday, 5:00 PM – 6:30 PM
+- **Branch Page:** https://www.auriumsports.com/locations/budhanilkantha-kathmandu
+- **Kathmandu Landing Page:** https://www.auriumsports.com/football-academy-kathmandu
 
 ---
 

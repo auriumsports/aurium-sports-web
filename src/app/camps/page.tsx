@@ -59,7 +59,7 @@ export default function CampsPage() {
       eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
       location: {
         '@type': 'Place',
-        name: 'Aurium Sports Baneshwor Height Hub (HQ) & Kathmandu Valley Partner Grounds',
+        name: 'Aurium Sports Kathmandu Valley Training Branches (Sinamangal, Shantinagar, Sirutar, Nikoshera & Budhanilkantha)',
         address: {
           '@type': 'PostalAddress',
           streetAddress: 'House No. 41/11 Ka, Matakumari Marg, Baneshwor Height',

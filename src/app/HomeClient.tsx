@@ -1186,7 +1186,7 @@ export function HomeClient({ faqs }: { faqs: FAQItem[] }) {
                 Find Your Hub
               </div>
               <p className="text-xs text-chalk/70 font-sans">
-                5 verified grounds across Baneshwor, Patan Dhoka, Gairidhara, Khumaltar &amp; Sirutar.
+                5 verified branches across Sinamangal, Shantinagar, Sirutar, Nikoshera &amp; Budhanilkantha.
               </p>
             </Link>
 

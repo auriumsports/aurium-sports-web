@@ -29,7 +29,7 @@ const featuredSocialMedia = [
     tag: 'Academy Microcycle • Ages 7–16',
     title: 'Inside Our 3-Day Weekly Training & GK Reflex Drills',
     caption:
-      'High-tempo first-touch mastery, positional rondos, and specialist Goalkeeper reflex saves at Baneshwor Height & Patan Dhoka. #TheAuriumAcademy #FootballNepal #TikTokNepal',
+      'High-tempo first-touch mastery, positional rondos, and specialist Goalkeeper reflex saves across Sinamangal, Shantinagar & Bhaktapur. #TheAuriumAcademy #FootballNepal #TikTokNepal',
     image: '/images/academy.jpg',
     imageAlt:
       'Youth footballers practicing technical ball mastery drills at The Aurium Academy in Kathmandu — featured on @auriumsports TikTok',
@@ -236,7 +236,7 @@ export function SocialMediaShowcase() {
                 Claim a Free Trial Session at The Aurium Academy
               </h3>
               <p className="text-xs text-chalk/80 font-sans leading-relaxed">
-                Seen our drills on Instagram or TikTok? Bring your child for an introductory training session at Baneshwor Height, Patan Dhoka, or Bhaktapur with our certified coaching staff.
+                Seen our drills on Instagram or TikTok? Bring your child for an introductory training session at our Sinamangal, Shantinagar, Sirutar, Nikoshera, or Budhanilkantha branches with our certified coaching staff.
               </p>
             </div>
 

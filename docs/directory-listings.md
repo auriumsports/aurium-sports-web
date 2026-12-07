@@ -44,79 +44,79 @@ opening_hours=Mo-Su 06:00-19:00
 description=Youth football academy (Ages 3-16), goalkeeper lab, and sports wellbeing center in Baneshwor Height, Kathmandu.
 ```
 
-### Node 2 — Rato Bangala School (RBS) Hub (Patan Dhoka, Lalitpur)
-- **Coordinates:** `27.6766, 85.3188`
+### Node 2 — Sinamangal Branch — Orchid Futsal (Kathmandu)
+- **Coordinates:** `27.6980, 85.3490`
 - **OSM Tags:**
 ```ini
-name=Aurium Sports — Patan Dhoka Hub (The Aurium Academy)
+name=Aurium Sports KTM Branch - Orchid Futsal (Sinamangal)
 operator=Aurium Academy Pvt. Ltd.
 club=sport
 sport=soccer
 leisure=sports_centre
-website=https://www.auriumsports.com/football-academy-lalitpur
+website=https://www.auriumsports.com/locations/sinamangal-kathmandu
 phone=+977-9828978044
 email=auriumsports@gmail.com
-addr:suburb=Patan Dhoka
-addr:city=Lalitpur
-addr:district=Lalitpur
-addr:province=Bagmati Province
-addr:postcode=44700
-addr:country=NP
-description=Aurium Sports youth and girls football development hub in Patan Dhoka, Lalitpur.
-```
-
-### Node 3 — Khumaltar / South Valley Hub (Lalitpur)
-- **Coordinates:** `27.6515, 85.3278`
-- **OSM Tags:**
-```ini
-name=Aurium Sports — Khumaltar Hub (The Aurium Academy)
-operator=Aurium Academy Pvt. Ltd.
-club=sport
-sport=soccer
-leisure=sports_centre
-website=https://www.auriumsports.com/football-academy-lalitpur
-phone=+977-9828978044
-email=auriumsports@gmail.com
-addr:suburb=Khumaltar
-addr:city=Lalitpur
-addr:district=Lalitpur
-addr:province=Bagmati Province
-addr:postcode=44700
-addr:country=NP
-description=Aurium Sports Little Ballers (Ages 3-5) and Academy Prep (Ages 6-8) football hub in Khumaltar, Lalitpur.
-```
-
-### Node 4 — Ace Sports Hub (Gairidhara / Sinamangal, Kathmandu)
-- **Coordinates:** `27.7172, 85.3310`
-- **OSM Tags:**
-```ini
-name=Aurium Sports — Ace Sports Hub (The Aurium Academy)
-operator=Aurium Academy Pvt. Ltd.
-club=sport
-sport=soccer
-leisure=sports_centre
-website=https://www.auriumsports.com/football-academy-kathmandu
-phone=+977-9828978044
-email=auriumsports@gmail.com
-addr:suburb=Gairidhara
+addr:suburb=Sinamangal
 addr:city=Kathmandu
 addr:district=Kathmandu
 addr:province=Bagmati Province
 addr:postcode=44600
 addr:country=NP
-description=Aurium Sports weekday after-school youth football hub in Gairidhara / Sinamangal, Kathmandu.
+description=Aurium Sports youth football academy branch at Orchid Futsal, Sinamangal, Kathmandu.
 ```
 
-### Node 5 — Sirutar Sports Complex (Bhaktapur)
-- **Coordinates:** `27.6610, 85.3760`
+### Node 3 — Shantinagar Branch — Shantinagar Futsal (Kathmandu)
+- **Coordinates:** `27.6889, 85.3458`
 - **OSM Tags:**
 ```ini
-name=Aurium Sports — Sirutar Bhaktapur Hub (The Aurium Academy)
+name=Aurium Sports KTM Branch - Shantinagar Futsal
 operator=Aurium Academy Pvt. Ltd.
 club=sport
 sport=soccer
 leisure=sports_centre
-website=https://www.auriumsports.com/football-academy-bhaktapur
+website=https://www.auriumsports.com/locations/shantinagar-kathmandu
+phone=+977-9828978044
+email=auriumsports@gmail.com
+addr:suburb=Shantinagar
+addr:city=Kathmandu
+addr:district=Kathmandu
+addr:province=Bagmati Province
+addr:postcode=44600
+addr:country=NP
+description=Aurium Sports youth and girls football development branch at Shantinagar Futsal, Kathmandu.
+```
+
+### Node 4 — Nikoshera Branch — Dreams Sindhu Futsal (Bhaktapur)
+- **Coordinates:** `27.6810, 85.3980`
+- **OSM Tags:**
+```ini
+name=Aurium Sports BKT Branch - Dreams Sindhu Futsal - Nikoshera
+operator=Aurium Academy Pvt. Ltd.
+club=sport
+sport=soccer
+leisure=sports_centre
+website=https://www.auriumsports.com/locations/nikoshera-bhaktapur
+phone=+977-9828978044
+email=auriumsports@gmail.com
+addr:suburb=Nikoshera
+addr:city=Bhaktapur
+addr:district=Bhaktapur
+addr:province=Bagmati Province
+addr:postcode=44800
+addr:country=NP
+description=Aurium Sports youth football branch at Dreams Sindhu Futsal, Nikoshera, Bhaktapur.
+```
+
+### Node 5 — Sirutar Branch — Countryside Recreation Center (Bhaktapur)
+- **Coordinates:** `27.6495, 85.3672`
+- **OSM Tags:**
+```ini
+name=Aurium Sports BKT Branch - Countryside Recreation Center - Sirutar
+operator=Aurium Academy Pvt. Ltd.
+club=sport
+sport=soccer
+leisure=sports_centre
+website=https://www.auriumsports.com/locations/sirutar-bhaktapur
 phone=+977-9828978044
 email=auriumsports@gmail.com
 addr:suburb=Sirutar
@@ -125,7 +125,28 @@ addr:district=Bhaktapur
 addr:province=Bagmati Province
 addr:postcode=44800
 addr:country=NP
-description=Aurium Sports East Valley youth football academy hub at Sirutar Sports Complex, Bhaktapur.
+description=Aurium Sports youth football academy branch at Countryside Recreation Center, Sirutar, Bhaktapur.
+```
+
+### Node 6 — Budhanilkantha Branch — Pasikot (Kathmandu)
+- **Coordinates:** `27.7680, 85.3560`
+- **OSM Tags:**
+```ini
+name=Aurium Sports Football Club (Pasikot, Budhanilkantha)
+operator=Aurium Academy Pvt. Ltd.
+club=sport
+sport=soccer
+leisure=sports_centre
+website=https://www.auriumsports.com/locations/budhanilkantha-kathmandu
+phone=+977-9828978044
+email=auriumsports@gmail.com
+addr:suburb=Pasikot
+addr:city=Budhanilkantha
+addr:district=Kathmandu
+addr:province=Bagmati Province
+addr:postcode=44600
+addr:country=NP
+description=Aurium Sports North Kathmandu youth football branch in Pasikot, Budhanilkantha.
 ```
 
 > **Post-Submission Step:** Once the HQ node is live on OpenStreetMap, copy its exact `https://www.openstreetmap.org/node/<NODE_ID>` URL and update `site.osmUrl` in `src/data/site.ts` so Google and AI crawlers verify the exact OSM entity link via `sameAs`.
@@ -149,13 +170,13 @@ Use a unified Brand Group in Google Business Profile (`auriumsports@gmail.com`) 
   - `Bhaktapur, Nepal`
   - `Bagmati Province, Nepal`
 - **Business Description (750-char limit — Ready to Paste):**
-  > Aurium Sports (The Aurium Academy, operated by Aurium Academy Pvt. Ltd.) is a youth football and sports development organization headquartered in Baneshwor Height, Kathmandu, Nepal. Led by Founder & Sports Director Diwas Agasti, we deliver structured football coaching for boys and girls aged 3–16 across 5 Kathmandu Valley hubs (Baneshwor Height, Patan Dhoka, Khumaltar, Gairidhara/Sinamangal, and Sirutar Bhaktapur). Core offerings include Little Ballers (3–5), Academy Prep (6–8), Foundation (9–12), Youth Development (13–16), Goalkeeper Academy, Girls' Development, Invite-Only Elite squads, Aurium SportsEd school PE/ECA partnerships, B.U.S.T. sports mental wellbeing, NextSportz TPR analytics, and international tournament pathways (Dana Cup, Norway Cup, Yangshuo Cup).
-- **Website Links per Hub:**
-  - Baneshwor HQ → `https://www.auriumsports.com/football-academy-kathmandu`
-  - Patan Dhoka RBS Hub → `https://www.auriumsports.com/football-academy-lalitpur`
-  - Khumaltar Hub → `https://www.auriumsports.com/football-academy-lalitpur`
-  - Ace Sports Hub → `https://www.auriumsports.com/football-academy-kathmandu`
-  - Sirutar Hub → `https://www.auriumsports.com/football-academy-bhaktapur`
+  > Aurium Sports (The Aurium Academy, operated by Aurium Academy Pvt. Ltd.) is a youth football and sports development organization headquartered in Baneshwor Height, Kathmandu, Nepal. Led by Founder & Sports Director Diwas Agasti, we deliver structured football coaching for boys and girls aged 3–16 across 5 Kathmandu Valley branches (Sinamangal, Shantinagar, Sirutar, Nikoshera, and Budhanilkantha). Core offerings include Little Ballers (3–5), Academy Prep (6–8), Foundation (9–12), Youth Development (13–16), Goalkeeper Academy, Girls' Development, Invite-Only Elite squads, Aurium SportsEd school PE/ECA partnerships, B.U.S.T. sports mental wellbeing, NextSportz TPR analytics, and international tournament pathways (Dana Cup, Norway Cup, Yangshuo Cup).
+- **Website Links per Branch:**
+  - Sinamangal Branch (Orchid Futsal) → `https://www.auriumsports.com/locations/sinamangal-kathmandu`
+  - Shantinagar Branch (Shantinagar Futsal) → `https://www.auriumsports.com/locations/shantinagar-kathmandu`
+  - Sirutar Branch (Countryside Recreation Center) → `https://www.auriumsports.com/locations/sirutar-bhaktapur`
+  - Nikoshera Branch (Dreams Sindhu Futsal) → `https://www.auriumsports.com/locations/nikoshera-bhaktapur`
+  - Budhanilkantha Branch (Pasikot) → `https://www.auriumsports.com/locations/budhanilkantha-kathmandu`
 - **Appointment / Trial URL:** `https://www.auriumsports.com/schedule`
 
 ---
