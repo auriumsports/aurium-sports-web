@@ -142,6 +142,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, result });
   }
 
+  if (body.action === 'regenerate_calendar') {
+    await syncBrandIntelligenceToDb();
+    const result = await generateRollingCalendar(30, { resetUnpublished: true });
+    return NextResponse.json({ ok: true, result });
+  }
+
   if (body.action === 'run_learning') {
     const result = await runClosedLoopLearningCycle();
     return NextResponse.json({ ok: true, result });

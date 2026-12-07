@@ -21,6 +21,15 @@ const RESTRICTED_CLAIM_PATTERNS = [
   /fake review/i,
 ];
 
+const STALE_BRANCH_PATTERNS = [
+  /Patan Dhoka/i,
+  /Khumaltar/i,
+  /Gairidhara/i,
+  /Ace Sports Hub/i,
+  /Baneshwor Height Hub/i,
+  /Sirutar Sports Complex/i,
+];
+
 /**
  * Strip URLs and ISO dates (YYYY-MM-DD) BEFORE running phone-number PII regex
  * so valid UTM tracking links and event dates never cause false-positive rejections.
@@ -108,11 +117,16 @@ export function evaluatePostQa(params: {
       : 0;
   const accessibilityScore = upperRatio < 0.45 ? 92 : 70;
 
-  // 7. Campaign & Policy Safety (Restricted Claims + PII Hygiene)
+  // 7. Campaign & Policy Safety (Restricted Claims + Stale Branch Guard + PII Hygiene)
   const fullText = `${params.hookText}\n${params.caption}`;
   for (const rx of RESTRICTED_CLAIM_PATTERNS) {
     if (rx.test(fullText)) {
       blockers.push(`Restricted claim matched: ${rx.source}`);
+    }
+  }
+  for (const rx of STALE_BRANCH_PATTERNS) {
+    if (rx.test(fullText)) {
+      blockers.push(`Outdated branch name detected (${rx.source}) — must use Sinamangal, Shantinagar, Sirutar, Nikoshera, or Budhanilkantha.`);
     }
   }
   const piiIssues = detectUnapprovedPii(fullText);

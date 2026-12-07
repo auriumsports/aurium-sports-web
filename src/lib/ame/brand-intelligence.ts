@@ -258,13 +258,23 @@ export function buildPublicSiteMapSnapshots(): CrawledPageSnapshot[] {
 
 export const INITIAL_AME_TOPICS = [
   {
+    slug: 'elite-squads-enrollment',
+    title: 'Elite Squads Enrollment: Invite-Only High-Performance & International Tour Preparation',
+    topicType: 'GEO_ENTITY',
+    pillar: 'elite_squads',
+    landingPath: '/programs/elite-invite-only?enquire=register&service=academy&option=Elite+%E2%80%94+Invite+Only',
+    targetAudience: 'High-potential players (Ages 7–16) & parents across Sinamangal, Shantinagar, Sirutar, Nikoshera & Budhanilkantha',
+    keywords: ['Elite football academy Nepal', 'Aurium Elite squad enrollment', 'Dana Cup trials Nepal'],
+    priorityScore: 97,
+  },
+  {
     slug: 'little-ballers-ages-3-5-kathmandu',
     title: 'Why Ages 3–5 Should Focus on ABCs (Agility, Balance, Coordination) Before Rigid Drills',
     topicType: 'AEO_QUESTION',
     pillar: 'youth_development',
-    landingPath: '/programs/little-ballers',
-    targetAudience: 'Parents of toddlers (Ages 3–5) in Kathmandu & Lalitpur',
-    keywords: ['Little Ballers Kathmandu', 'football classes 4 year old Nepal', 'kids sports Baneshwor'],
+    landingPath: '/programs/little-ballers?enquire=register&service=academy&option=Little+Ballers+%28Ages+3%E2%80%935%29',
+    targetAudience: 'Parents of toddlers (Ages 3–5) in Sinamangal & Budhanilkantha',
+    keywords: ['Little Ballers Kathmandu', 'football classes 4 year old Nepal', 'kids sports Sinamangal Budhanilkantha'],
     priorityScore: 92,
   },
   {
@@ -272,18 +282,18 @@ export const INITIAL_AME_TOPICS = [
     title: 'How the B.U.S.T. Breathing Routine Helps Young Footballers Stay Calm Under Exam & Match Pressure',
     topicType: 'AEO_QUESTION',
     pillar: 'mental_health_bust',
-    landingPath: '/mental-health',
-    targetAudience: 'Parents & school counselors in Kathmandu Valley',
+    landingPath: '/mental-health?enquire=register&service=academy&option=B.U.S.T.+Trial+Session',
+    targetAudience: 'Parents & school counselors across Kathmandu & Bhaktapur',
     keywords: ['sports mental health kids Nepal', 'B.U.S.T. framework Aurium', 'screen free activities Kathmandu'],
     priorityScore: 90,
   },
   {
     slug: 'girls-football-dana-cup-pathway',
-    title: 'Girls’ Football in Nepal: From Kathmandu Valley Grounds to the Dana Cup European Quarter-Finals',
+    title: 'Girls’ Football in Nepal: From Shantinagar & Valley Grounds to the Dana Cup European Quarter-Finals',
     topicType: 'GEO_ENTITY',
     pillar: 'girls_football',
-    landingPath: '/girls-football-academy-nepal',
-    targetAudience: 'Parents of girls aged 6–16 in Kathmandu Valley',
+    landingPath: '/girls-football-academy-nepal?enquire=register&service=academy&option=Girls+Development+%28Ages+6%E2%80%9316%29',
+    targetAudience: 'Parents of girls aged 6–16 in Kathmandu & Bhaktapur',
     keywords: ['girls football academy Nepal', 'Dana Cup Nepal girls', 'Shantinagar girls football'],
     priorityScore: 95,
   },
@@ -292,7 +302,7 @@ export const INITIAL_AME_TOPICS = [
     title: 'How Aurium SportsEd Turns School PE & Football ECA Into Structured Character Development',
     topicType: 'SEO_CLUSTER',
     pillar: 'school_sportsed',
-    landingPath: '/school-sports-partnerships-nepal',
+    landingPath: '/school-sports-partnerships-nepal?enquire=partner&service=school-programs&option=Aurium+SportsEd',
     targetAudience: 'School principals & ECA coordinators across Nepal',
     keywords: ['school sports partnerships Nepal', 'Aurium SportsEd', 'school football coaching Kathmandu'],
     priorityScore: 88,
@@ -302,9 +312,9 @@ export const INITIAL_AME_TOPICS = [
     title: 'Find Your Nearest Aurium Sports Branch: Sinamangal, Shantinagar, Sirutar, Nikoshera & Budhanilkantha',
     topicType: 'GEO_ENTITY',
     pillar: 'youth_development',
-    landingPath: '/schedule',
-    targetAudience: 'Kathmandu, Lalitpur & Bhaktapur parents',
-    keywords: ['football academy Kathmandu', 'football academy Lalitpur', 'football academy Bhaktapur'],
+    landingPath: '/schedule?enquire=register&service=academy&option=Trial+Session',
+    targetAudience: 'Kathmandu & Bhaktapur parents',
+    keywords: ['football academy Sinamangal Shantinagar', 'football academy Sirutar Nikoshera', 'football academy Budhanilkantha'],
     priorityScore: 94,
   },
   {
@@ -312,30 +322,30 @@ export const INITIAL_AME_TOPICS = [
     title: 'Transparent Youth Progress: How NextSportz TPR Digital Player Cards Keep Kids Motivated Without Burnout',
     topicType: 'SEO_CLUSTER',
     pillar: 'tournaments_global',
-    landingPath: '/youth-football-analytics-nextsportz',
+    landingPath: '/youth-football-analytics-nextsportz?enquire=register&service=academy&option=Foundation+%28Ages+9%E2%80%9312%29',
     targetAudience: 'Parents of U-10 to U-16 footballers',
     keywords: ['NextSportz TPR Nepal', 'youth football analytics Nepal', 'Aurium Mini League'],
     priorityScore: 86,
   },
   {
     slug: 'goalkeeper-lab-sinamangal-kathmandu',
-    title: 'Inside Kathmandu’s Specialist Goalkeeper Lab: Safe Diving, 1v1 Angles & Sweeper-Keeper Footwork',
+    title: 'Inside Sinamangal’s Specialist Goalkeeper Lab: Safe Diving, 1v1 Angles & Sweeper-Keeper Footwork',
     topicType: 'SEO_CLUSTER',
     pillar: 'youth_development',
-    landingPath: '/programs/goalkeeper-academy',
+    landingPath: '/programs/goalkeeper-academy?enquire=register&service=academy&option=Goalkeeper+%28Ages+7%E2%80%9316%29',
     targetAudience: 'Youth goalkeepers aged 7–16 in Kathmandu Valley',
     keywords: ['goalkeeper training Kathmandu', 'GK academy Nepal', 'Sinamangal football'],
-    priorityScore: 84,
+    priorityScore: 85,
   },
   {
     slug: 'international-tournaments-dana-norway-cup',
-    title: 'Roadmap for Nepalese Youth Players Preparing for the Dana Cup (Denmark) & Norway Cup (Norway)',
+    title: '2027 Denmark Tour Trials & Camps: Roadmap for Nepalese Youth Players Heading to Dana Cup & Norway Cup',
     topicType: 'AEO_QUESTION',
     pillar: 'tournaments_global',
-    landingPath: '/guides/nepalese-youth-players-international-tournaments-dana-cup-norway-cup',
+    landingPath: '/camps?enquire=register&service=training-camps&option=2027+Denmark+Tour+Selection+Trials',
     targetAudience: 'Competitive youth players & parents across Nepal',
-    keywords: ['Dana Cup Nepal', 'Norway Cup Nepal youth football', 'Yangshuo Cup Nepal'],
-    priorityScore: 91,
+    keywords: ['Dana Cup Nepal', 'Norway Cup Nepal youth football', 'Aurium Denmark trials'],
+    priorityScore: 93,
   },
 ];
 
@@ -508,7 +518,13 @@ export async function syncBrandIntelligenceToDb() {
     });
   }
 
-  // 3. Upsert SEO / AEO / GEO Topics
+  // 3. Upsert SEO / AEO / GEO Topics & deactivate stale topics
+  const validSlugs = INITIAL_AME_TOPICS.map((t) => t.slug);
+  await prisma.ameTopic.updateMany({
+    where: { slug: { notIn: validSlugs }, isActive: true },
+    data: { isActive: false },
+  });
+
   for (const topic of INITIAL_AME_TOPICS) {
     await prisma.ameTopic.upsert({
       where: { slug: topic.slug },
@@ -544,16 +560,16 @@ export async function syncBrandIntelligenceToDb() {
     });
   }
 
-  // 5. Ensure starter evergreen campaigns exist
+  // 5. Ensure starter evergreen campaigns exist & keep branch copy current
   const existingCampaignCount = await prisma.ameCampaign.count();
   if (existingCampaignCount === 0) {
     await prisma.ameCampaign.createMany({
       data: [
         {
           name: 'Kathmandu Valley Youth Academy Enrollment (Ages 3–16)',
-          objective: 'Free Trial Bookings across 5 Valley Hubs',
-          audience: 'Parents in Kathmandu, Lalitpur & Bhaktapur',
-          landingPath: '/schedule',
+          objective: 'Free Trial Bookings across Sinamangal, Shantinagar, Sirutar, Nikoshera & Budhanilkantha',
+          audience: 'Parents in Kathmandu & Bhaktapur',
+          landingPath: '/schedule?enquire=register&service=academy&option=Trial+Session',
           ctaText: 'Book a Free Trial',
           primaryKpi: 'trial_bookings',
           utmCampaign: 'valley_academy_enrollment',
@@ -561,8 +577,8 @@ export async function syncBrandIntelligenceToDb() {
         {
           name: 'Girls’ Football Development & Global Pathway',
           objective: 'Girls Cohort Growth (Ages 6–16)',
-          audience: 'Parents of girls in Lalitpur & Kathmandu',
-          landingPath: '/girls-football-academy-nepal',
+          audience: 'Parents of girls in Kathmandu & Bhaktapur',
+          landingPath: '/girls-football-academy-nepal?enquire=register&service=academy&option=Girls+Development+%28Ages+6%E2%80%9316%29',
           ctaText: 'Join Girls’ Football',
           primaryKpi: 'girls_trials',
           utmCampaign: 'girls_football_nepal',
@@ -571,12 +587,21 @@ export async function syncBrandIntelligenceToDb() {
           name: 'Aurium SportsEd — School PE & ECA Partnerships',
           objective: 'School Principal & Coordinator Leads',
           audience: 'Schools across Kathmandu Valley & Nepal',
-          landingPath: '/school-sports-partnerships-nepal',
+          landingPath: '/school-sports-partnerships-nepal?enquire=partner&service=school-programs&option=Aurium+SportsEd',
           ctaText: 'Request School Proposal',
           primaryKpi: 'school_leads',
           utmCampaign: 'aurium_sportsed_schools',
         },
       ],
+    });
+  } else {
+    await prisma.ameCampaign.updateMany({
+      where: { utmCampaign: 'valley_academy_enrollment' },
+      data: {
+        objective: 'Free Trial Bookings across Sinamangal, Shantinagar, Sirutar, Nikoshera & Budhanilkantha',
+        audience: 'Parents in Kathmandu & Bhaktapur',
+        landingPath: '/schedule?enquire=register&service=academy&option=Trial+Session',
+      },
     });
   }
 

@@ -43,6 +43,8 @@ interface AmeOverviewData {
     allocationBucket: string;
     hookText: string;
     caption: string;
+    landingUrl?: string;
+    assetUrl?: string | null;
     qaScore: number | null;
     qaPassed: boolean;
     scheduledFor: string;
@@ -482,7 +484,18 @@ export function AmeDashboard() {
                 </button>
               ))}
             </div>
-            <span className="text-xs text-[#5B6470]">{filteredCalendar.length} posts in queue</span>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-[#5B6470]">{filteredCalendar.length} curated posts</span>
+              <button
+                type="button"
+                disabled={Boolean(busy)}
+                onClick={() => runAction('Regenerate Curated Calendar', { action: 'regenerate_calendar' })}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B1210] text-[#FBC108] text-[11px] font-bold"
+              >
+                <RefreshCw className={`w-3 h-3 ${busy === 'Regenerate Curated Calendar' ? 'animate-spin' : ''}`} />
+                Regenerate Curated Calendar
+              </button>
+            </div>
           </div>
 
           <div className="divide-y divide-[#E5E3DB] max-h-[600px] overflow-y-auto">
@@ -510,6 +523,11 @@ export function AmeDashboard() {
                     </div>
                     <div className="font-bold text-[#0B1210]">{item.hookText}</div>
                     <div className="text-[11px] text-[#5B6470] line-clamp-2">{item.caption}</div>
+                    {item.landingUrl && (
+                      <div className="text-[10px] font-mono text-[#0B1210]/70 truncate">
+                        Form / CTA Link: {item.landingUrl}
+                      </div>
+                    )}
                     {item.lastError && (
                       <div className="text-[11px] text-red-600 font-medium">{item.lastError}</div>
                     )}

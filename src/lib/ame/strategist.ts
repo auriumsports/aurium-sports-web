@@ -64,14 +64,105 @@ const HOOK_STYLES = [
   (topic: string) => `Inside The Aurium Academy: ${topic}`,
 ];
 
+interface CuratedTopicBlueprint {
+  hook: string;
+  body: string;
+  ctaText: string;
+  formLabel: string;
+  fallbackImage: string;
+  driveFolderHints: string[];
+}
+
+const CURATED_TOPIC_BLUEPRINTS: Record<string, CuratedTopicBlueprint> = {
+  'elite-squads-enrollment': {
+    hook: 'Elite Squads Enrollment Open: High-Performance & International Tour Pathway (Ages 7+)',
+    body: 'Designed for committed players ready for individualized developmental pacing (IDP), NextSportz TPR video evaluation, and European/Asian tournament preparation (Dana Cup, Norway Cup & Yangshuo Cup). Trials take place across Sinamangal and Shantinagar.',
+    ctaText: 'Apply for Elite Squads Trials',
+    formLabel: 'Elite Enrollment Form',
+    fallbackImage: `${site.url}/images/tournament.jpg`,
+    driveFolderHints: ['international', 'dana', 'scouting'],
+  },
+  'little-ballers-ages-3-5-kathmandu': {
+    hook: 'Ages 3–5: Building Balance, Joy & Ball Confidence Before Rigid Drills',
+    body: 'Every Little Baller has a ball at their feet all session long — learning agility, balance, coordination (ABCs), and teamwork through story-based games at our Sinamangal (Orchid Futsal) and Budhanilkantha (Pasikot) branches.',
+    ctaText: 'Book a Little Ballers Trial',
+    formLabel: 'Little Ballers Trial Form',
+    fallbackImage: `${site.url}/images/little-ballers.jpg`,
+    driveFolderHints: ['camp', 'little'],
+  },
+  'bust-mental-health-kids-nepal': {
+    hook: 'Why Every Aurium Session Starts With Mindful Breathing (B.U.S.T. Framework)',
+    body: 'Football is about more than footwork. Our B.U.S.T. routine (Breathing, Warm-Up, Stretching, Training) helps children aged 3–16 regulate nerves, build resilience, and carry calm focus from the pitch into school exams.',
+    ctaText: 'Book a Trial Session',
+    formLabel: 'Academy Trial & Wellbeing Form',
+    fallbackImage: `${site.url}/images/academy.jpg`,
+    driveFolderHints: ['camp', 'academy'],
+  },
+  'girls-football-dana-cup-pathway': {
+    hook: 'Girls’ Football (Ages 6–16): From Kathmandu Valley Grounds to Dana Cup Europe',
+    body: 'Building on the historic Aurium x Rato Bangala U14 Girls European Quarter-Final run at the Dana Cup in Denmark, our dedicated Girls Development squad trains Mon/Wed/Fri at Shantinagar Futsal — welcoming beginners and competitive players alike.',
+    ctaText: 'Enroll in Girls’ Football',
+    formLabel: 'Girls Development Enrollment Form',
+    fallbackImage: `${site.url}/images/curated/prog-girls.webp`,
+    driveFolderHints: ['dana', 'international', 'for website'],
+  },
+  'school-sportsed-pe-eca-partnerships': {
+    hook: 'Aurium SportsEd: Turnkey School PE & ECA Football Coaching Across Kathmandu Valley',
+    body: 'We partner with schools to deploy certified coaches, age-appropriate PE/ECA curricula, B.U.S.T. student wellbeing, and inter-school tournament pathways with full safeguarding standards.',
+    ctaText: 'Request a School Partnership Proposal',
+    formLabel: 'School Partnership Inquiry Form',
+    fallbackImage: `${site.url}/images/school.jpg`,
+    driveFolderHints: ['camp', 'international'],
+  },
+  'five-kathmandu-valley-hubs': {
+    hook: 'Train Closer to Home: 5 Aurium Sports Branches Across Kathmandu & Bhaktapur',
+    body: 'Choose your nearest branch: Sinamangal (Orchid Futsal), Shantinagar (Shantinagar Futsal), Sirutar (Countryside Recreation Center), Nikoshera (Dreams Sindhu Futsal), or Budhanilkantha (Pasikot). Morning, afternoon, and weekend cohorts for Ages 3–16.',
+    ctaText: 'Book Your Nearest Branch Trial',
+    formLabel: 'Branch Trial Booking Form',
+    fallbackImage: `${site.url}/images/academy.jpg`,
+    driveFolderHints: ['camp', 'for website'],
+  },
+  'nextsportz-tpr-player-cards': {
+    hook: 'Tracking Real Growth Without Burnout: NextSportz TPR Digital Player Cards',
+    body: 'Every Foundation (Ages 9–12) and Youth Development (Ages 13–16) player receives termly technical, physical, and tactical feedback via NextSportz TPR — keeping parents informed and young athletes motivated.',
+    ctaText: 'Join Foundation / Youth Squads',
+    formLabel: 'Squad Enrollment Form',
+    fallbackImage: `${site.url}/images/academy.jpg`,
+    driveFolderHints: ['international', 'camp'],
+  },
+  'goalkeeper-lab-sinamangal-kathmandu': {
+    hook: 'Specialist Goalkeeper Lab (Ages 7–16) at Sinamangal — Reflexes, Angles & Distribution',
+    body: 'Goalkeepers need dedicated coaching, not leftover shots at the end of practice. Our GK Lab at Orchid Futsal (Sinamangal) trains safe diving biomechanics, 1v1 angle narrowing, aerial command, and sweeper-keeper footwork.',
+    ctaText: 'Book a Goalkeeper Trial',
+    formLabel: 'Goalkeeper Lab Enrollment Form',
+    fallbackImage: `${site.url}/images/academy.jpg`,
+    driveFolderHints: ['camp', 'academy'],
+  },
+  'international-tournaments-dana-norway-cup': {
+    hook: '2027 Denmark Tour Selection Trials & Camps — Road to Dana Cup & Norway Cup',
+    body: 'Preparation starts early. Our seasonal training camps and international selection pathways equip U12, U14, and U16 boys and girls for European and Asian youth tournaments.',
+    ctaText: 'Register for 2027 Tour Trials',
+    formLabel: 'Tour & Camp Registration Form',
+    fallbackImage: `${site.url}/images/tournament.jpg`,
+    driveFolderHints: ['dana', 'international'],
+  },
+};
+
 function buildPlatformNativeCaption(params: {
   platform: SocialPlatform;
+  topicSlug: string;
   hook: string;
   topicTitle: string;
   audience: string;
   landingUrl: string;
   ctaText: string;
 }): { caption: string; hashtags: string[] } {
+  const blueprint = CURATED_TOPIC_BLUEPRINTS[params.topicSlug];
+  const storyBody =
+    blueprint?.body ||
+    `Structured coaching for Ages 3–16 across our 5 branches in Sinamangal, Shantinagar, Sirutar, Nikoshera, and Budhanilkantha — combining technical mastery, B.U.S.T. wellbeing, and real match confidence.`;
+  const formLabel = blueprint?.formLabel || params.ctaText;
+
   const baseHashtags =
     params.platform === 'google_business'
       ? []
@@ -88,43 +179,55 @@ function buildPlatformNativeCaption(params: {
 
   if (params.platform === 'linkedin') {
     return {
-      caption: `${params.hook}\n\nAt Aurium Sports (The Aurium Academy), we combine structured age-group football coaching (Ages 3–16), our B.U.S.T. mental wellbeing framework, and school SportsEd partnerships across 5 Kathmandu Valley hubs.\n\nDesigned for: ${params.audience}.\n\n${params.ctaText}: ${params.landingUrl}`,
+      caption: `${params.hook}\n\n${storyBody}\n\nBranches: Sinamangal · Shantinagar · Sirutar · Nikoshera · Budhanilkantha.\nAudience: ${params.audience}.\n\n${formLabel}: ${params.landingUrl}`,
       hashtags: baseHashtags,
     };
   }
 
   if (params.platform === 'google_business') {
     return {
-      caption: `${params.hook}\n\nTrain with Aurium Sports across Sinamangal, Shantinagar, Sirutar, Nikoshera, and Budhanilkantha. Ages 3–16 welcome, including beginners. WhatsApp +977-9828978044 or visit ${params.landingUrl}`,
+      caption: `${params.hook}\n\n${storyBody}\n\nBranches: Sinamangal (Orchid Futsal), Shantinagar (Shantinagar Futsal), Sirutar (Countryside Recreation Center), Nikoshera (Dreams Sindhu Futsal), and Budhanilkantha (Pasikot). WhatsApp +977-9828978044 or complete the ${formLabel}: ${params.landingUrl}`,
       hashtags: [],
     };
   }
 
   if (params.platform === 'instagram') {
     return {
-      caption: `${params.hook}\n\nStructured coaching for Ages 3–16 across 5 Kathmandu Valley hubs — combining technical mastery, B.U.S.T. breathing & injury prevention, and real match confidence.\n\n${params.ctaText} via the link in bio or WhatsApp +977-9828978044.`,
+      caption: `${params.hook}\n\n${storyBody}\n\n${formLabel} (opens directly): ${params.landingUrl}\nQuestions? WhatsApp +977-9828978044`,
       hashtags: baseHashtags,
     };
   }
 
   return {
-    caption: `${params.hook}\n\nAurium Sports (The Aurium Academy) — structured youth football coaching (Ages 3–16), Girls’ Development, B.U.S.T. wellbeing, and international pathways across Kathmandu, Lalitpur & Bhaktapur.\n\n${params.ctaText}: ${params.landingUrl}`,
+    caption: `${params.hook}\n\n${storyBody}\n\n${formLabel}: ${params.landingUrl}\nWhatsApp: +977-9828978044`,
     hashtags: baseHashtags,
   };
 }
 
 /**
  * Generates / replenishes the rolling 30-day multi-platform content calendar.
- * Applies the 70% Exploit / 20% Iterate / 10% Explore self-learning allocation
- * driven by `ame_learning_insights` and `ame_post_performance`.
+ * Prioritizes curated quality (~8 posts/week ecosystem-wide) with exact enrollment
+ * form links, verified 5 branches, and matched Aurium Media creatives.
  */
-export async function generateRollingCalendar(daysAhead = 30): Promise<{
+export async function generateRollingCalendar(
+  daysAhead = 30,
+  options?: { resetUnpublished?: boolean }
+): Promise<{
   created: number;
   skippedExisting: number;
+  clearedOld: number;
   qaPassedCount: number;
   bucketBreakdown: { EXPLOIT: number; ITERATE: number; EXPLORE: number };
 }> {
   const prisma = getPrisma();
+  let clearedOld = 0;
+
+  if (options?.resetUnpublished) {
+    const del = await prisma.ameContentCalendar.deleteMany({
+      where: { state: { in: ['PLANNED', 'SCHEDULED', 'VALIDATING'] } },
+    });
+    clearedOld = del.count;
+  }
   const [settings, topics, insights, campaigns, runningExperiments, driveAssets] =
     await Promise.all([
       prisma.ameSettings.findUnique({ where: { id: 'singleton' } }),
@@ -152,18 +255,20 @@ export async function generateRollingCalendar(daysAhead = 30): Promise<{
     return {
       created: 0,
       skippedExisting: 0,
+      clearedOld,
       qaPassedCount: 0,
       bucketBreakdown: { EXPLOIT: 0, ITERATE: 0, EXPLORE: 0 },
     };
   }
 
+  // Quality over quantity: curated cadence (~8 high-craft posts/week across platforms)
   const weeklyFreq = (settings?.weeklyFrequency || {
-    facebook: 4,
-    instagram: 4,
-    tiktok: 3,
-    youtube: 2,
-    linkedin: 2,
-    google_business: 2,
+    facebook: 2,
+    instagram: 2,
+    tiktok: 1,
+    youtube: 1,
+    linkedin: 1,
+    google_business: 1,
   }) as Record<string, number>;
 
   const postingWindows = (settings?.postingWindows || {
@@ -241,10 +346,11 @@ export async function generateRollingCalendar(daysAhead = 30): Promise<{
           ? (winningInsight.insightKey as BrandTemplateKey)
           : BRAND_TEMPLATES[globalSlotIdx % BRAND_TEMPLATES.length];
 
-      const hookFn = HOOK_STYLES[globalSlotIdx % HOOK_STYLES.length];
-      const hookText = hookFn(topic.title);
-      const ctaText = campaign?.ctaText || 'Book a Free Trial';
-      const utmCampaign = campaign?.utmCampaign || 'aurium_evergreen';
+      const blueprint = CURATED_TOPIC_BLUEPRINTS[topic.slug];
+      const hookText =
+        blueprint?.hook || HOOK_STYLES[globalSlotIdx % HOOK_STYLES.length](topic.title);
+      const ctaText = blueprint?.ctaText || campaign?.ctaText || 'Book a Free Trial';
+      const utmCampaign = `${topic.slug.replace(/-/g, '_')}`;
       const landingUrl = buildUtmUrl({
         landingPath: topic.landingPath,
         utmSource: platform,
@@ -254,36 +360,37 @@ export async function generateRollingCalendar(daysAhead = 30): Promise<{
 
       const { caption, hashtags } = buildPlatformNativeCaption({
         platform,
+        topicSlug: topic.slug,
         hook: hookText,
         topicTitle: topic.title,
-        audience: topic.targetAudience || 'Kathmandu Valley families & schools',
+        audience: topic.targetAudience || 'Kathmandu & Bhaktapur families & schools',
         landingUrl,
         ctaText,
       });
 
-      // Pick a matching real Drive asset from Aurium Media when available
+      // Pick a matching real Drive asset from Aurium Media when available,
+      // or fall back to the topic's curated academy photograph (never random stock).
       const isVideoPlacement = defaultMedia.format === 'SHORT_VIDEO';
       let matchedAsset: (typeof driveAssets)[number] | undefined;
       if (isVideoPlacement && driveVideos.length > 0) {
         matchedAsset = driveVideos[globalSlotIdx % driveVideos.length];
       } else if (!isVideoPlacement && driveImages.length > 0) {
-        const pillarLower = topic.pillar.toLowerCase();
+        const hints = blueprint?.driveFolderHints || [];
         const folderMatched = driveImages.filter((img) => {
           const fn = img.folderName.toLowerCase();
-          if (pillarLower.includes('girls') || pillarLower.includes('tournament')) {
-            return fn.includes('international') || fn.includes('dana');
-          }
-          if (pillarLower.includes('camp') || pillarLower.includes('little')) {
-            return fn.includes('camp');
-          }
-          return true;
+          return hints.some((h) => fn.includes(h));
         });
         const pool = folderMatched.length > 0 ? folderMatched : driveImages;
         matchedAsset = pool[globalSlotIdx % pool.length];
       }
 
-      const resolvedAssetUrl = matchedAsset?.publicUrl || defaultMedia.sampleAsset;
-      const resolvedMimeType = matchedAsset?.mimeType || defaultMedia.mimeType;
+      const resolvedAssetUrl =
+        matchedAsset?.publicUrl ||
+        (!isVideoPlacement && blueprint?.fallbackImage) ||
+        defaultMedia.sampleAsset;
+      const resolvedMimeType =
+        matchedAsset?.mimeType ||
+        (!isVideoPlacement && blueprint?.fallbackImage ? 'image/jpeg' : defaultMedia.mimeType);
 
       const qa = evaluatePostQa({
         platform,
@@ -347,7 +454,7 @@ export async function generateRollingCalendar(daysAhead = 30): Promise<{
     },
   });
 
-  return { created, skippedExisting, qaPassedCount, bucketBreakdown };
+  return { created, skippedExisting, clearedOld, qaPassedCount, bucketBreakdown };
 }
 
 export type InteractivePostStyle = 'poll' | 'quiz' | 'qa' | 'challenge';

@@ -66,6 +66,7 @@ export async function runClosedLoopLearningCycle() {
   });
 
   let insightsUpserted = 0;
+  let strategiesRevised = 0;
 
   if (performances.length > 0) {
     // Group by platform + pillar
@@ -73,6 +74,7 @@ export async function runClosedLoopLearningCycle() {
       string,
       { platform: SocialPlatform; pillar: string; scores: number[] }
     >();
+    const pillarScores = new Map<string, number[]>();
     for (const p of performances) {
       const pillar = p.calendarItem.pillar;
       const key = `${p.platform}::${pillar}`;
@@ -83,6 +85,33 @@ export async function runClosedLoopLearningCycle() {
       };
       existing.scores.push(p.compositeScore);
       groups.set(key, existing);
+
+      const pList = pillarScores.get(pillar) || [];
+      pList.push(p.compositeScore);
+      pillarScores.set(pillar, pList);
+    }
+
+    // Automatically revise topic priority scores based on measured post performance
+    for (const [pillar, scores] of pillarScores.entries()) {
+      const avgPillar =
+        scores.reduce((sum, v) => sum + v, 0) / Math.max(scores.length, 1);
+      const delta = avgPillar >= 60 ? 5 : avgPillar < 40 ? -5 : 0;
+      if (delta !== 0) {
+        const matchingTopics = await prisma.ameTopic.findMany({
+          where: { pillar, isActive: true },
+          select: { id: true, priorityScore: true },
+        });
+        for (const t of matchingTopics) {
+          const nextScore = Math.max(45, Math.min(99, t.priorityScore + delta));
+          if (nextScore !== t.priorityScore) {
+            await prisma.ameTopic.update({
+              where: { id: t.id },
+              data: { priorityScore: nextScore },
+            });
+            strategiesRevised++;
+          }
+        }
+      }
     }
 
     for (const g of groups.values()) {
@@ -140,7 +169,7 @@ export async function runClosedLoopLearningCycle() {
         platform: 'facebook',
         category: 'pillar',
         insightKey: 'girls_football',
-        summary: 'Dana Cup 2025 European Quarter-Finalist girls’ pathway stories drive strong parent shares in Kathmandu & Lalitpur.',
+        summary: 'Dana Cup 2025 European Quarter-Finalist girls’ pathway stories drive strong parent shares across Sinamangal, Shantinagar, Sirutar, Nikoshera & Budhanilkantha.',
         evidenceSummary: 'Baseline prior; auto-updates from Facebook Page Insights.',
         confidence: 'low',
         liftPercent: 15,
@@ -195,10 +224,10 @@ export async function runClosedLoopLearningCycle() {
       jobName: 'social-analytics',
       level: 'info',
       status: 'ok',
-      message: `Closed-loop analytics & learning cycle complete (${performances.length} snapshots evaluated, ${insightsUpserted} insights updated).`,
-      details: { performanceSnapshots: performances.length, insightsUpserted },
+      message: `Closed-loop analytics & learning cycle complete (${performances.length} snapshots evaluated, ${insightsUpserted} insights updated, ${strategiesRevised} topic strategies revised).`,
+      details: { performanceSnapshots: performances.length, insightsUpserted, strategiesRevised },
     },
   });
 
-  return { performanceSnapshots: performances.length, insightsUpserted };
+  return { performanceSnapshots: performances.length, insightsUpserted, strategiesRevised };
 }
