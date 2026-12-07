@@ -9,8 +9,8 @@ import {
 export const dynamic = 'force-dynamic';
 
 const DRIVE_SCOPES = [
+  'https://www.googleapis.com/auth/drive.readonly',
   'https://www.googleapis.com/auth/drive.file',
-  'https://www.googleapis.com/auth/drive.metadata.readonly',
 ];
 
 export async function GET(req: NextRequest) {

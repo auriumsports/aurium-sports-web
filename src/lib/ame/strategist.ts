@@ -125,7 +125,7 @@ export async function generateRollingCalendar(daysAhead = 30): Promise<{
   bucketBreakdown: { EXPLOIT: number; ITERATE: number; EXPLORE: number };
 }> {
   const prisma = getPrisma();
-  const [settings, topics, insights, campaigns, runningExperiments] =
+  const [settings, topics, insights, campaigns, runningExperiments, driveAssets] =
     await Promise.all([
       prisma.ameSettings.findUnique({ where: { id: 'singleton' } }),
       prisma.ameTopic.findMany({
@@ -138,7 +138,15 @@ export async function generateRollingCalendar(daysAhead = 30): Promise<{
       }),
       prisma.ameCampaign.findMany({ where: { status: 'active' } }),
       prisma.ameExperiment.findMany({ where: { status: 'running' } }),
+      prisma.ameDriveAsset.findMany({
+        where: { approvalState: 'approved' },
+        orderBy: { createdAt: 'desc' },
+        take: 250,
+      }),
     ]);
+
+  const driveVideos = driveAssets.filter((a) => a.mimeType.startsWith('video/') && a.publicUrl);
+  const driveImages = driveAssets.filter((a) => a.mimeType.startsWith('image/') && a.publicUrl);
 
   if (topics.length === 0) {
     return {
@@ -253,6 +261,30 @@ export async function generateRollingCalendar(daysAhead = 30): Promise<{
         ctaText,
       });
 
+      // Pick a matching real Drive asset from Aurium Media when available
+      const isVideoPlacement = defaultMedia.format === 'SHORT_VIDEO';
+      let matchedAsset: (typeof driveAssets)[number] | undefined;
+      if (isVideoPlacement && driveVideos.length > 0) {
+        matchedAsset = driveVideos[globalSlotIdx % driveVideos.length];
+      } else if (!isVideoPlacement && driveImages.length > 0) {
+        const pillarLower = topic.pillar.toLowerCase();
+        const folderMatched = driveImages.filter((img) => {
+          const fn = img.folderName.toLowerCase();
+          if (pillarLower.includes('girls') || pillarLower.includes('tournament')) {
+            return fn.includes('international') || fn.includes('dana');
+          }
+          if (pillarLower.includes('camp') || pillarLower.includes('little')) {
+            return fn.includes('camp');
+          }
+          return true;
+        });
+        const pool = folderMatched.length > 0 ? folderMatched : driveImages;
+        matchedAsset = pool[globalSlotIdx % pool.length];
+      }
+
+      const resolvedAssetUrl = matchedAsset?.publicUrl || defaultMedia.sampleAsset;
+      const resolvedMimeType = matchedAsset?.mimeType || defaultMedia.mimeType;
+
       const qa = evaluatePostQa({
         platform,
         placement: defaultMedia.placement,
@@ -261,8 +293,8 @@ export async function generateRollingCalendar(daysAhead = 30): Promise<{
         caption,
         hashtags,
         landingUrl,
-        assetUrl: defaultMedia.sampleAsset,
-        assetMimeType: defaultMedia.mimeType,
+        assetUrl: resolvedAssetUrl,
+        assetMimeType: resolvedMimeType,
       });
 
       await prisma.ameContentCalendar.create({
@@ -289,8 +321,9 @@ export async function generateRollingCalendar(daysAhead = 30): Promise<{
           utmCampaign,
           utmContent: `${allocationBucket.toLowerCase()}_${templateKey}`,
           templateKey,
-          assetUrl: defaultMedia.sampleAsset,
-          assetMimeType: defaultMedia.mimeType,
+          assetUrl: resolvedAssetUrl,
+          assetMimeType: resolvedMimeType,
+          driveAssetId: matchedAsset?.id || null,
           qaScore: qa.overallScore,
           qaPassed: qa.passed,
           qaReport: qa as unknown as object,
@@ -315,4 +348,161 @@ export async function generateRollingCalendar(daysAhead = 30): Promise<{
   });
 
   return { created, skippedExisting, qaPassedCount, bucketBreakdown };
+}
+
+export type InteractivePostStyle = 'poll' | 'quiz' | 'qa' | 'challenge';
+
+const INTERACTIVE_TEMPLATES: Record<
+  InteractivePostStyle,
+  {
+    prefix: string;
+    promptLine: string;
+    ctaText: string;
+  }
+> = {
+  poll: {
+    prefix: 'PARENT POLL:',
+    promptLine:
+      'Vote in the comments: Which skill matters most for your young footballer this season — (A) First-Touch Mastery, (B) Match Confidence & Composure, or (C) Stamina & Speed?',
+    ctaText: 'Vote & Book a Trial',
+  },
+  quiz: {
+    prefix: 'ACADEMY QUIZ:',
+    promptLine:
+      'Quick Football Quiz: How many touches should a U-12 player aim for in a structured 90-minute training session? Drop your guess below!',
+    ctaText: 'See the Answer & Train',
+  },
+  qa: {
+    prefix: 'COACH Q&A:',
+    promptLine:
+      'Ask our certified coaching staff anything about Ages 3–16 development, Girls Football, or Goalkeeper training across Sinamangal, Shantinagar, Sirutar, Nikoshera & Budhanilkantha.',
+    ctaText: 'Ask & Book a Free Trial',
+  },
+  challenge: {
+    prefix: 'WEEKLY SKILL CHALLENGE:',
+    promptLine:
+      'Challenge your young athlete this week: 50 two-footed sole taps + 3 mindful B.U.S.T. breaths before every match. Comment "DONE" when completed!',
+    ctaText: 'Join This Week’s Cohort',
+  },
+};
+
+export async function createInteractivePostFromDriveAsset(params: {
+  driveAssetId: string;
+  platform: SocialPlatform;
+  interactiveStyle: InteractivePostStyle;
+  customHook?: string;
+}): Promise<{
+  ok: boolean;
+  item?: unknown;
+  error?: string;
+}> {
+  const prisma = getPrisma();
+  const asset = await prisma.ameDriveAsset.findUnique({
+    where: { id: params.driveAssetId },
+  });
+  if (!asset || !asset.publicUrl) {
+    return { ok: false, error: 'Drive media asset not found or missing public URL.' };
+  }
+
+  const isVideo = asset.mimeType.startsWith('video/');
+  const placement =
+    params.platform === 'instagram'
+      ? isVideo
+        ? 'instagram_reel_story'
+        : 'instagram_square'
+      : params.platform === 'tiktok'
+        ? 'tiktok_vertical'
+        : params.platform === 'youtube'
+          ? 'youtube_short'
+          : params.platform === 'linkedin'
+            ? 'linkedin_square'
+            : 'facebook_square';
+  const format = isVideo ? 'SHORT_VIDEO' : 'IMAGE';
+
+  const tpl = INTERACTIVE_TEMPLATES[params.interactiveStyle];
+  const folderLower = asset.folderName.toLowerCase();
+  const landingPath = folderLower.includes('dana') || folderLower.includes('international')
+    ? '/girls-football-academy-nepal'
+    : folderLower.includes('camp')
+      ? '/camps'
+      : '/schedule';
+
+  const landingUrl = buildUtmUrl({
+    landingPath,
+    utmSource: params.platform,
+    utmCampaign: 'aurium_drive_interactive',
+    utmContent: `${params.interactiveStyle}_${asset.id.slice(0, 8)}`,
+  });
+
+  const hookText =
+    params.customHook?.trim() ||
+    `${tpl.prefix} ${asset.folderName} — Real moments from Aurium Sports`;
+
+  const caption = `${hookText}\n\n${tpl.promptLine}\n\nTrain with Aurium Sports across Sinamangal, Shantinagar, Sirutar, Nikoshera & Budhanilkantha (Ages 3–16). WhatsApp +977-9828978044 or visit ${landingUrl}`;
+  const hashtags = [
+    '#AuriumSports',
+    '#TheAuriumAcademy',
+    '#YouthFootballNepal',
+    '#KathmanduFootball',
+    '#FootballNepal',
+  ];
+
+  const qa = evaluatePostQa({
+    platform: params.platform,
+    placement,
+    format,
+    hookText,
+    caption,
+    hashtags,
+    landingUrl,
+    assetUrl: asset.publicUrl,
+    assetMimeType: asset.mimeType,
+  });
+
+  const scheduledFor = new Date(Date.now() + 15 * 60 * 1000);
+  const idempotencyKey = sha256Hex(
+    `interactive:${params.platform}:${asset.id}:${Date.now()}`
+  ).slice(0, 32);
+
+  const created = await prisma.ameContentCalendar.create({
+    data: {
+      idempotencyKey,
+      platform: params.platform,
+      placement,
+      format,
+      state: qa.passed ? 'SCHEDULED' : 'VALIDATING',
+      pillar: asset.folderName,
+      topicSlug: `drive-${params.interactiveStyle}`,
+      allocationBucket: 'EXPLOIT',
+      hookText,
+      caption,
+      hashtags,
+      ctaText: tpl.ctaText,
+      landingUrl,
+      utmSource: params.platform,
+      utmMedium: 'social',
+      utmCampaign: 'aurium_drive_interactive',
+      utmContent: `${params.interactiveStyle}_${asset.id.slice(0, 8)}`,
+      templateKey: 'kinetic_gold',
+      assetUrl: asset.publicUrl,
+      assetMimeType: asset.mimeType,
+      driveAssetId: asset.id,
+      qaScore: qa.overallScore,
+      qaPassed: qa.passed,
+      qaReport: qa as unknown as object,
+      scheduledFor,
+    },
+  });
+
+  await prisma.ameAgentLog.create({
+    data: {
+      jobName: 'drive-interactive-post',
+      level: 'info',
+      status: 'ok',
+      message: `Created interactive ${params.interactiveStyle} post for ${params.platform} from ${asset.fileName}.`,
+      details: { calendarItemId: created.id, driveAssetId: asset.id, qaScore: qa.overallScore },
+    },
+  });
+
+  return { ok: true, item: created };
 }

@@ -27,7 +27,11 @@ async function publishToFacebook(
 
   const fullCaption = `${item.caption}\n\n${item.hashtags.join(' ')}`.trim();
 
-  if (item.assetUrl && item.format === 'IMAGE' && !item.assetUrl.endsWith('.svg')) {
+  if (
+    item.assetUrl &&
+    (item.format === 'IMAGE' || item.assetMimeType?.startsWith('image/')) &&
+    !item.assetUrl.endsWith('.svg')
+  ) {
     const res = await fetch(
       `https://graph.facebook.com/v21.0/${conn.externalPageId}/photos`,
       {
@@ -98,7 +102,10 @@ async function publishToInstagram(
   if (!token) return { ok: false, reauthRequired: true, error: 'Missing IG token.' };
 
   const caption = `${item.caption}\n\n${item.hashtags.join(' ')}`.trim();
-  const isVideo = item.format === 'SHORT_VIDEO' || item.assetUrl.endsWith('.mp4');
+  const isVideo =
+    item.format === 'SHORT_VIDEO' ||
+    item.assetUrl.endsWith('.mp4') ||
+    Boolean(item.assetMimeType?.startsWith('video/'));
 
   const createBody: Record<string, string> = {
     caption,

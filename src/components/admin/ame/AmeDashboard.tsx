@@ -77,9 +77,22 @@ interface AmeOverviewData {
   stats: {
     brandPagesCount: number;
     topicsCount: number;
+    driveAssetsCount?: number;
     scheduledCount: number;
     publishedCount: number;
   };
+  driveAssets?: Array<{
+    id: string;
+    driveFileId: string | null;
+    folderName: string;
+    fileName: string;
+    publicUrl: string | null;
+    mimeType: string;
+    width: number | null;
+    height: number | null;
+    durationSec: number | null;
+    platform: string | null;
+  }>;
 }
 
 const PLATFORMS_META = [
@@ -92,10 +105,15 @@ const PLATFORMS_META = [
   { key: 'google_drive', label: 'Google Drive Vault', connectUrl: '/api/admin/ame/drive/connect', disconnectUrl: '/api/admin/ame/drive/disconnect' },
 ];
 
-type TabKey = 'overview' | 'calendar' | 'studio' | 'analytics';
+type TabKey = 'overview' | 'calendar' | 'drive_media' | 'studio' | 'analytics';
 
 export function AmeDashboard() {
   const [tab, setTab] = useState<TabKey>('overview');
+  const [driveFolderFilter, setDriveFolderFilter] = useState<string>('All');
+  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+  const [interactivePlatform, setInteractivePlatform] = useState<string>('instagram');
+  const [interactiveStyle, setInteractiveStyle] = useState<'poll' | 'quiz' | 'qa' | 'challenge'>('poll');
+  const [customHook, setCustomHook] = useState<string>('');
   const [data, setData] = useState<AmeOverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -297,6 +315,7 @@ export function AmeDashboard() {
             [
               { key: 'overview', label: 'Accounts & CRON Health', icon: Link2 },
               { key: 'calendar', label: `30-Day Calendar (${data?.calendarItems.length ?? 0})`, icon: Calendar },
+              { key: 'drive_media', label: `Aurium Media (${data?.driveAssets?.length ?? 0})`, icon: FolderSync },
               { key: 'studio', label: 'Brand Creative & Video Studio', icon: Film },
               { key: 'analytics', label: '70/20/10 Self-Learning Analytics', icon: BarChart3 },
             ] as const
@@ -321,6 +340,15 @@ export function AmeDashboard() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={Boolean(busy)}
+            onClick={() => runAction('Sync Aurium Media', { action: 'sync_aurium_media' })}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E5E3DB] text-xs font-semibold hover:border-[#0B1210]"
+          >
+            <FolderSync className={`w-3.5 h-3.5 ${busy === 'Sync Aurium Media' ? 'animate-spin' : ''}`} />
+            Sync Aurium Media
+          </button>
           <button
             type="button"
             disabled={Boolean(busy)}
@@ -548,6 +576,183 @@ export function AmeDashboard() {
               src="/brand/ame-samples/sample-vertical-reel-1080x1920.mp4"
             />
           </div>
+        </div>
+      )}
+
+      {/* TAB 3B: AURIUM MEDIA DRIVE LIBRARY */}
+      {tab === 'drive_media' && (
+        <div className="space-y-5">
+          <div className="bg-white rounded-2xl border border-[#E5E3DB] p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="display text-xl uppercase text-[#0B1210]">
+                Aurium Media Google Drive Library
+              </h2>
+              <p className="text-xs text-[#5B6470]">
+                Synced from shared folder <code className="font-mono">Aurium Media</code> (Academy Video, Camp Photos, International Selection). Click any asset to craft an interactive post.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={Boolean(busy)}
+              onClick={() => runAction('Sync Aurium Media', { action: 'sync_aurium_media' })}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B1210] text-[#FBC108] text-xs font-bold"
+            >
+              <FolderSync className={`w-3.5 h-3.5 ${busy === 'Sync Aurium Media' ? 'animate-spin' : ''}`} />
+              Sync All Subfolders Now
+            </button>
+          </div>
+
+          {selectedAssetId && (
+            <div className="bg-[#0B1210] text-white rounded-2xl p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="display text-lg uppercase text-[#FBC108]">
+                  Create Interactive Post from Selected Media
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setSelectedAssetId(null)}
+                  className="text-xs text-white/70 hover:text-white"
+                >
+                  Close
+                </button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label className="block text-[10px] uppercase text-white/60 mb-1">Target Platform</label>
+                  <select
+                    value={interactivePlatform}
+                    onChange={(e) => setInteractivePlatform(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white"
+                  >
+                    <option value="instagram" className="text-black">Instagram (Feed / Reel)</option>
+                    <option value="facebook" className="text-black">Facebook Page</option>
+                    <option value="tiktok" className="text-black">TikTok</option>
+                    <option value="youtube" className="text-black">YouTube Shorts</option>
+                    <option value="linkedin" className="text-black">LinkedIn</option>
+                    <option value="google_business" className="text-black">Google Business Profile</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] uppercase text-white/60 mb-1">Interactive Format</label>
+                  <select
+                    value={interactiveStyle}
+                    onChange={(e) => setInteractiveStyle(e.target.value as 'poll' | 'quiz' | 'qa' | 'challenge')}
+                    className="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white"
+                  >
+                    <option value="poll" className="text-black">Parent Poll (Vote A/B/C)</option>
+                    <option value="quiz" className="text-black">Football Academy Quiz</option>
+                    <option value="qa" className="text-black">Coach Q&amp;A Prompt</option>
+                    <option value="challenge" className="text-black">Weekly Skill Challenge</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] uppercase text-white/60 mb-1">Custom Hook (Optional)</label>
+                  <input
+                    type="text"
+                    value={customHook}
+                    onChange={(e) => setCustomHook(e.target.value)}
+                    placeholder="e.g. Watch our U14 Girls Dana Cup prep!"
+                    className="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white placeholder:text-white/40"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  disabled={Boolean(busy)}
+                  onClick={async () => {
+                    await runAction('Create Interactive Post', {
+                      action: 'create_interactive_post',
+                      driveAssetId: selectedAssetId,
+                      platform: interactivePlatform,
+                      interactiveStyle,
+                      customHook,
+                    });
+                    setSelectedAssetId(null);
+                    setCustomHook('');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FBC108] text-[#0B1210] text-xs font-bold"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Schedule Interactive Post
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            {['All', ...Array.from(new Set((data?.driveAssets || []).map((a) => a.folderName)))].map((folder) => (
+              <button
+                key={folder}
+                type="button"
+                onClick={() => setDriveFolderFilter(folder)}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${
+                  driveFolderFilter === folder
+                    ? 'bg-[#0B1210] text-[#FBC108] border-[#0B1210]'
+                    : 'bg-white text-[#5B6470] border-[#E5E3DB]'
+                }`}
+              >
+                {folder}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {(data?.driveAssets || [])
+              .filter((a) => driveFolderFilter === 'All' || a.folderName === driveFolderFilter)
+              .map((asset) => {
+                const isVideo = asset.mimeType.startsWith('video/');
+                const mediaSrc = asset.driveFileId
+                  ? `/api/ame/media/${asset.driveFileId}`
+                  : asset.publicUrl || '';
+                return (
+                  <div
+                    key={asset.id}
+                    className="bg-white rounded-2xl border border-[#E5E3DB] overflow-hidden flex flex-col justify-between"
+                  >
+                    <div className="aspect-square bg-[#0B1210]/5 relative flex items-center justify-center overflow-hidden">
+                      {isVideo ? (
+                        <video
+                          src={mediaSrc}
+                          controls
+                          preload="metadata"
+                          className="w-full h-full object-cover bg-black"
+                        />
+                      ) : (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={mediaSrc}
+                          alt={asset.fileName}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-[#FBC108] font-mono text-[10px] font-bold uppercase">
+                        {isVideo ? 'VIDEO' : 'PHOTO'}
+                      </span>
+                    </div>
+                    <div className="p-3 space-y-2 text-xs">
+                      <div className="font-bold text-[#0B1210] truncate" title={asset.fileName}>
+                        {asset.fileName}
+                      </div>
+                      <div className="text-[11px] text-[#5B6470] truncate">{asset.folderName}</div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedAssetId(asset.id)}
+                        className="w-full py-1.5 rounded-lg bg-[#F5F4EF] hover:bg-[#FBC108] text-[#0B1210] font-bold text-[11px] transition"
+                      >
+                        Create Interactive Post
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+          {(data?.driveAssets || []).length === 0 && (
+            <div className="bg-white rounded-2xl border border-[#E5E3DB] p-8 text-center text-xs text-[#5B6470]">
+              No Drive media synced yet. Reconnect Google Drive in Tab 1 (with read access) and click <strong>Sync All Subfolders Now</strong>.
+            </div>
+          )}
         </div>
       )}
 

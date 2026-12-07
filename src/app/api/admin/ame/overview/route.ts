@@ -2,11 +2,18 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requirePermission } from '@/lib/cms/auth';
 import { getPrisma } from '@/lib/cms/prisma';
 import { syncBrandIntelligenceToDb } from '@/lib/ame/brand-intelligence';
-import { generateRollingCalendar } from '@/lib/ame/strategist';
-import { bootstrapGoogleDriveVault } from '@/lib/ame/drive-vault';
+import {
+  generateRollingCalendar,
+  createInteractivePostFromDriveAsset,
+  type InteractivePostStyle,
+} from '@/lib/ame/strategist';
+import {
+  bootstrapGoogleDriveVault,
+  syncAuriumMediaFromDrive,
+} from '@/lib/ame/drive-vault';
 import { runClosedLoopLearningCycle } from '@/lib/ame/analytics-learning';
 import { publishCalendarItem } from '@/lib/ame/publishers';
-import type { AmeCalendarState } from '@prisma/client';
+import type { AmeCalendarState, SocialPlatform } from '@prisma/client';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +33,7 @@ export async function GET() {
     logs,
     brandPagesCount,
     topicsCount,
+    driveAssets,
   ] = await Promise.all([
     prisma.ameSettings.findUnique({ where: { id: 'singleton' } }),
     prisma.socialConnection.findMany({ orderBy: { platform: 'asc' } }),
@@ -47,6 +55,11 @@ export async function GET() {
     }),
     prisma.ameBrandKnowledge.count(),
     prisma.ameTopic.count({ where: { isActive: true } }),
+    prisma.ameDriveAsset.findMany({
+      where: { approvalState: 'approved' },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    }),
   ]);
 
   const cronJobs = [
@@ -87,10 +100,12 @@ export async function GET() {
     insights,
     experiments,
     cronHeartbeats,
+    driveAssets,
     logs: logs.slice(0, 15),
     stats: {
       brandPagesCount,
       topicsCount,
+      driveAssetsCount: driveAssets.length,
       scheduledCount: calendarItems.filter((i) => i.state === 'SCHEDULED').length,
       publishedCount: calendarItems.filter((i) => i.state === 'PUBLISHED').length,
     },
@@ -108,6 +123,11 @@ export async function POST(req: NextRequest) {
     value?: boolean;
     itemId?: string;
     state?: AmeCalendarState;
+    folderId?: string;
+    driveAssetId?: string;
+    platform?: SocialPlatform;
+    interactiveStyle?: InteractivePostStyle;
+    customHook?: string;
   };
 
   const prisma = getPrisma();
@@ -129,6 +149,21 @@ export async function POST(req: NextRequest) {
 
   if (body.action === 'bootstrap_drive') {
     const result = await bootstrapGoogleDriveVault();
+    return NextResponse.json(result, { status: result.ok ? 200 : 400 });
+  }
+
+  if (body.action === 'sync_aurium_media') {
+    const result = await syncAuriumMediaFromDrive(body.folderId || undefined);
+    return NextResponse.json(result, { status: result.ok ? 200 : 400 });
+  }
+
+  if (body.action === 'create_interactive_post' && body.driveAssetId && body.platform) {
+    const result = await createInteractivePostFromDriveAsset({
+      driveAssetId: body.driveAssetId,
+      platform: body.platform,
+      interactiveStyle: body.interactiveStyle || 'poll',
+      customHook: body.customHook,
+    });
     return NextResponse.json(result, { status: result.ok ? 200 : 400 });
   }
 
