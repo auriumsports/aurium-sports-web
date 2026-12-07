@@ -37,13 +37,16 @@ export async function GET(req: NextRequest) {
   url.searchParams.set('client_id', appId);
   url.searchParams.set('redirect_uri', redirectUri);
   url.searchParams.set('state', state);
+  url.searchParams.set('response_type', 'code');
   if (process.env.META_LOGIN_CONFIG_ID?.trim()) {
+    // Facebook Login for Business: only client_id, redirect_uri, state, config_id and
+    // response_type are allowed. scope / auth_type here cause a generic "something went wrong" page.
     url.searchParams.set('config_id', process.env.META_LOGIN_CONFIG_ID.trim());
+    url.searchParams.set('override_default_response_type', 'true');
   } else {
     url.searchParams.set('scope', scopes.join(','));
+    url.searchParams.set('auth_type', 'rerequest');
   }
-  url.searchParams.set('auth_type', 'rerequest');
-  url.searchParams.set('response_type', 'code');
 
   return NextResponse.redirect(url.toString());
 }
